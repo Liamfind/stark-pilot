@@ -27,6 +27,7 @@ from .sources import github, normalize
 from . import labels, tags, normalization
 
 DEPENDENCY_DECISIONS = PROJECT / 'docs/dependency-decisions.json'
+_LAYOUT_MIGRATION_MESSAGE = '补齐新版豆包工作技能入口'
 operation_batch = ContextVar('operation_batch', default=None)
 _CURATED_LOCK = threading.Lock()
 _CURATED_CACHE = None  # (path_str, mtime_ns, size, tuple_of_(name, frozenset))
@@ -99,7 +100,7 @@ def load(home=None):
             skill['entries'] = [e for e in skill.get('entries', []) if not any(
                 profiles.reads(p, e) for p in retired.values())]
         for entry in skill.get('entries', []):
-            if not any(profiles.reads(p, entry) or profiles.previous_layout_entry(p, entry)
+            if not any(profiles.reads(p, entry) or profiles.known_layout_entry(p, entry)
                        for p in managed_profiles):
                 raise ValueError('登记表中有不属于已接入 Agent 的技能入口。')
             has_parent_ref = ('..' in entry.split('/') if isinstance(entry, str) and '\\' not in entry
@@ -553,8 +554,12 @@ def _recheck_assignment_body(changes, home, registry, agents, cancelled, review_
     actual = visibility(home, catalog, digest=False, root_cache=scanned_roots)
     before = {a: actual[a]['available'] for a in agents}
     live = copy.deepcopy(registry)
+    layouts = [p for p in catalog if p.get('previous_link_root')]
     for name, skill in live['skills'].items():
-        skill['assigned_agents'] = sorted(a for a in agents if name in before[a])
+        pending = {p['id'] for p in layouts if p['id'] in skill['assigned_agents'] and
+                   any(profiles.previous_layout_entry(p, entry) for entry in skill.get('entries', [])) and
+                   not any(profiles.is_relative_to(entry, p['link_root']) for entry in skill.get('entries', []))}
+        skill['assigned_agents'] = sorted(pending | {a for a in agents if name in before[a]})
     base = {n: s['assigned_agents'] for n, s in live['skills'].items()}
     conflicts, valid = [], []
     def conflict(change, message):
@@ -1378,6 +1383,12 @@ def migrate_skill_layout(home):
             changes[name] = relative
     if not changes:
         return
+    undone = {name for record in history(home)
+              if record['undone'] and record['message'] == _LAYOUT_MIGRATION_MESSAGE
+              for name in record['skills']}
+    changes = {name: relative for name, relative in changes.items() if name not in undone}
+    if not changes:
+        return
 
     def mutate(current, checked):
         before = visibility(home, catalog, digest=False)
@@ -1398,7 +1409,7 @@ def migrate_skill_layout(home):
         before[layout['id']]['available'] = sorted(set(before[layout['id']]['available']) | changes.keys())
         return sorted(changes), [], {'_expected_visibility': {a: before[a]['available'] for a in agents}}
 
-    return _run(home, registry, agents, expected, '补齐新版豆包工作技能入口', mutate)
+    return _run(home, registry, agents, expected, _LAYOUT_MIGRATION_MESSAGE, mutate)
 
 
 def bootstrap(home):  # 首次安装；撤销或撤下后不再自动安装。

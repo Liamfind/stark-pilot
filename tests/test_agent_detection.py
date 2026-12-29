@@ -191,6 +191,48 @@ class AgentDetectionTests(unittest.TestCase):
         self.assertFalse(old.is_symlink())
         self.assertFalse(new.is_symlink())
 
+    def test_assign_before_dashboard_migration_keeps_the_legacy_grant(self):
+        self.organize_legacy_doubao(self.home)
+        (self.home / 'Applications/DoubaoWork.app').rmdir()
+        shutil.rmtree(self.home / 'Library/Application Support/DoubaoWork')
+        (self.home / 'Applications/Doubao.app').mkdir()
+
+        operations.apply_assign(
+            [{'skill': 'sample', 'agent': 'codex', 'enabled': True}], home=self.home)
+
+        skill = operations.load(self.home)[1]['skills']['sample']
+        self.assertEqual(skill['assigned_agents'], ['codex', 'doubaowork'])
+        self.assertTrue((self.home / DOUBAO_WORKSPACE / '.user_skills/sample').is_symlink())
+
+    def test_downgrade_with_a_registered_new_layout_still_loads(self):
+        old = self.organize_legacy_doubao(self.home)
+        new_app = self.home / 'Applications/Doubao.app'
+        new_app.mkdir()
+        operations.migrate_skill_layout(self.home)
+        new_entry = DOUBAO_WORKSPACE + '/.user_skills/sample'
+        self.assertIn(new_entry, operations.load(self.home)[1]['skills']['sample']['entries'])
+        new_app.rmdir()
+        shutil.rmtree(self.home / 'Library/Application Support/Doubao')
+
+        operations.table(self.home)
+        cleanup.preview(['sample'], self.home)
+        self.assertTrue(old.is_symlink())
+        self.assertEqual(visibility(self.home)['doubaowork']['available'], ['sample'])
+
+    def test_reopening_after_undo_does_not_repeat_the_layout_migration(self):
+        old = self.organize_legacy_doubao(self.home)
+        (self.home / 'Applications/Doubao.app').mkdir()
+        migrated = operations.migrate_skill_layout(self.home)
+        new = self.home / DOUBAO_WORKSPACE / '.user_skills/sample'
+        self.assertTrue(new.is_symlink())
+        operations.undo(migrated['id'], home=self.home)
+        history = operations.history(self.home)
+
+        self.assertIsNone(operations.migrate_skill_layout(self.home))
+        self.assertEqual(operations.history(self.home), history)
+        self.assertTrue(old.is_symlink())
+        self.assertFalse(new.is_symlink())
+
     def test_historical_restore_stops_before_touching_newly_protected_files(self):
         original = self.skill(DOUBAO_WORKSPACE + '/.skills', 'old-builtin')
         with patch.object(profiles, 'readonly_roots', return_value=set()):

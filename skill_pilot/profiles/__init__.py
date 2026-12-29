@@ -39,9 +39,11 @@ def _evidence(detect, home, applications):
 
 def _select_layout(profile, home, applications):
     layout = profile.get('preferred_layout')
-    if not layout or not _evidence(layout['detect'], home, applications):
+    if not layout:
         return profile
     primary = layout['link_root']
+    if not _evidence(layout['detect'], home, applications):
+        return {**profile, 'inactive_link_root': primary}
     roots = [primary]
     if _evidence(profile['detect'], home, applications):
         roots.extend(profile['skill_roots'])
@@ -50,6 +52,13 @@ def _select_layout(profile, home, applications):
 
 def previous_layout_entry(profile, entry):
     root = profile.get('previous_link_root')
+    return bool(root and _norm_rel(Path(entry).parent) == _norm_rel(root))
+
+
+def known_layout_entry(profile, entry):
+    if previous_layout_entry(profile, entry):
+        return True
+    root = profile.get('inactive_link_root')
     return bool(root and _norm_rel(Path(entry).parent) == _norm_rel(root))
 
 
