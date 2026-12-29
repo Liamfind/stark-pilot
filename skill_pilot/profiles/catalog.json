@@ -179,7 +179,10 @@
       "project_link_root": null,
       "name": "豆包工作",
       "skill_roots": ["Library/Application Support/DoubaoWork/Default/.doubaowork/agent_mode/workspace/.user_skills"],
-      "readonly_roots": [["Library/Application Support/DoubaoWork/Default/.doubaowork/agent_mode/workspace/.skills", "builtin"]],
+      "readonly_roots": [
+        ["Library/Application Support/DoubaoWork/Default/.doubaowork/agent_mode/workspace/.skills", "builtin"],
+        ["Library/Application Support/Doubao/Default/.doubao/agent_mode/workspace/.skills", "builtin"]
+      ],
       "visibility_note": "盘点桌面应用的用户技能目录；预装技能只读，独立开关未核验。",
       "detect": {
         "config_dirs": ["Library/Application Support/DoubaoWork"],
@@ -187,6 +190,14 @@
         "cli": null
       },
       "link_root": "Library/Application Support/DoubaoWork/Default/.doubaowork/agent_mode/workspace/.user_skills",
+      "preferred_layout": {
+        "detect": {
+          "config_dirs": ["Library/Application Support/Doubao/Default/.doubao/agent_mode"],
+          "apps": ["Doubao.app"],
+          "cli": null
+        },
+        "link_root": "Library/Application Support/Doubao/Default/.doubao/agent_mode/workspace/.user_skills"
+      },
       "nested": false,
       "manual_only": [],
       "disable": null,

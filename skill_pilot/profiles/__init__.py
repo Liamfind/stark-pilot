@@ -15,11 +15,17 @@ ADDITIONAL_PROFILES = CATALOG['additional_profiles']
 
 
 def evidence(profile, home, applications=None):
+    found = _evidence(profile['detect'], home, applications)
+    if layout := profile.get('preferred_layout'):
+        found += _evidence(layout['detect'], home, applications)
+    return found
+
+
+def _evidence(detect, home, applications):
     home = Path(home).resolve()
     real_user = home == user_home()
     if applications is None:
         applications = ([Path('/Applications')] if real_user else []) + [home / 'Applications']
-    detect = profile['detect']
     found = [str(home / r) for r in detect['config_dirs'] if (home / r).is_dir()]
     found += [str(Path(base) / app) for base in applications for app in detect['apps']
               if (Path(base) / app).is_dir()]
@@ -27,6 +33,17 @@ def evidence(profile, home, applications=None):
     if cli:
         found.append(cli)
     return found
+
+
+def _select_layout(profile, home, applications):
+    layout = profile.get('preferred_layout')
+    if not layout or not _evidence(layout['detect'], home, applications):
+        return profile
+    primary = layout['link_root']
+    roots = [primary]
+    if _evidence(profile['detect'], home, applications):
+        roots.extend(profile['skill_roots'])
+    return {**profile, 'skill_roots': roots, 'link_root': primary}
 
 
 def state(home):
@@ -68,6 +85,8 @@ def all_profiles(home=None, applications=None):
     profiles = list(PROFILES) + [p for p in ADDITIONAL_PROFILES
                                 if p['id'] not in {c['id'] for c in custom} and
                                 (home is None or p['id'] in saved or evidence(p, home, applications))]
+    if home is not None:
+        profiles = [_select_layout(p, home, applications) for p in profiles]
     for profile in custom:
         validate(profile)
         if profile['id'] in {p['id'] for p in profiles}:

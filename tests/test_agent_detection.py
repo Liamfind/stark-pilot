@@ -5,9 +5,13 @@ from pathlib import Path
 from unittest.mock import patch
 
 from tests import set_up_home
-from skill_pilot import agents, operations, profiles, store
+from skill_pilot import agent_discovery, agents, operations, profiles, projects, store
 from skill_pilot.scan import scan, suggestions
 from skill_pilot.sync import visibility
+
+
+DOUBAO_WORKSPACE = 'Library/Application Support/Doubao/Default/.doubao/agent_mode/workspace'
+LEGACY_DOUBAO_WORKSPACE = 'Library/Application Support/DoubaoWork/Default/.doubaowork/agent_mode/workspace'
 
 
 class AgentDetectionTests(unittest.TestCase):
@@ -70,6 +74,79 @@ class AgentDetectionTests(unittest.TestCase):
         inventory = scan(self.home, [applications])
         self.assertEqual([a['id'] for a in inventory['agents']], ['cursor'])
         self.assertEqual(scan(self.home, [])['agents'], [])
+
+    def test_bare_doubao_data_does_not_identify_the_agent_or_override_legacy(self):
+        data = self.home / 'Library/Application Support/Doubao'
+        data.mkdir(parents=True)
+        (data / 'Preferences').touch()
+        self.assertEqual(agent_discovery.find(self.home)['candidates'], [])
+        self.assertEqual(scan(self.home)['agents'], [])
+
+        for name in ('DoubaoWork.app', '豆包工作.app'):
+            with self.subTest(app=name):
+                app = self.home / 'Applications' / name
+                app.mkdir(parents=True, exist_ok=True)
+                row, = scan(self.home)['agents']
+                old_user = LEGACY_DOUBAO_WORKSPACE + '/.user_skills'
+                self.assertEqual(row['evidence'], [str(app)])
+                self.assertEqual(row['skill_roots'], [str(self.home / old_user)])
+                self.assertEqual(profiles.by_id(self.home)['doubaowork']['link_root'], old_user)
+                app.rmdir()
+
+    def test_doubao_work_layout_can_be_detected_without_the_application_bundle(self):
+        work_mode = (self.home / DOUBAO_WORKSPACE).parent
+        work_mode.mkdir(parents=True)
+        row, = scan(self.home)['agents']
+        self.assertEqual(row['evidence'], [str(work_mode)])
+        self.assertEqual(row['link_root'], DOUBAO_WORKSPACE + '/.user_skills')
+
+    def test_doubao_bundle_routes_initial_setup_to_new_layout(self):
+        app = self.home / 'Applications/Doubao.app'
+        app.mkdir(parents=True)
+        user = DOUBAO_WORKSPACE + '/.user_skills'
+        inventory = scan(self.home)
+        row, = inventory['agents']
+        self.assertEqual(row['evidence'], [str(app)])
+        self.assertEqual(row['visible_skill_count'], 0)
+        self.assertEqual(suggestions(self.home, inventory)[0]['skill_roots'], [user])
+        self.assertEqual(agent_discovery.find(self.home)['candidates'][0]['skill_roots'], [user])
+
+        plan = store.preview(self.home, ['doubaowork'])
+        store.apply(plan['plan_id'], self.home, ['doubaowork'])
+        operations.bootstrap(self.home)
+        self.assertTrue((self.home / user / 'skill-pilot').is_symlink())
+        self.assertFalse((self.home / LEGACY_DOUBAO_WORKSPACE).exists())
+
+    def test_coexisting_doubao_layouts_read_both_and_prefer_new_assignments(self):
+        for name in ('Doubao.app', 'DoubaoWork.app'):
+            (self.home / 'Applications' / name).mkdir(parents=True)
+        user_roots = [base + '/.user_skills' for base in (DOUBAO_WORKSPACE, LEGACY_DOUBAO_WORKSPACE)]
+        readonly_roots = [base + '/.skills' for base in (DOUBAO_WORKSPACE, LEGACY_DOUBAO_WORKSPACE)]
+        for root, name in zip(user_roots, ('new-user', 'old-user')):
+            self.skill(root, name)
+        for root, name in zip(readonly_roots, ('new-builtin', 'old-builtin')):
+            self.skill(root, name)
+
+        inventory = scan(self.home)
+        row, = inventory['agents']
+        self.assertEqual(row['skill_roots'], [str(self.home / root) for root in user_roots])
+        self.assertEqual(row['visible_names'], ['new-user', 'old-user'])
+        categories = {r['path']: r['category'] for r in inventory['roots']}
+        for root in readonly_roots:
+            self.assertEqual(categories[str(self.home / root)], 'builtin')
+            with self.assertRaisesRegex(ValueError, '自己管理'):
+                agents._root(root, self.home)
+        for root in user_roots + readonly_roots:
+            with self.assertRaisesRegex(ValueError, '全局目录'):
+                projects.validate_project_root(str(self.home / root), self.home)
+
+        plan = store.preview(self.home, ['doubaowork'])
+        store.apply(plan['plan_id'], self.home, ['doubaowork'])
+        operations.bootstrap(self.home)
+        self.assertEqual(visibility(self.home)['doubaowork']['available'], ['new-user', 'old-user', 'skill-pilot'])
+        self.assertTrue((self.home / user_roots[0] / 'skill-pilot').is_symlink())
+        self.assertTrue((self.home / user_roots[1] / 'old-user').is_symlink())
+        self.assertFalse((self.home / user_roots[1] / 'skill-pilot').exists())
 
     def test_each_empty_agent_can_complete_first_setup_and_receive_a_skill(self):
         for profile in profiles.ADDITIONAL_PROFILES:

@@ -19,12 +19,15 @@
 | agent | 用户技能 | 只读内容与依据 |
 | --- | --- | --- |
 | Cursor | `.cursor/skills`、`.agents/skills` | `.cursor/skills-cursor` 和插件另列。用户目录与递归读取依据 [Cursor 官方文档](https://cursor.com/docs/skills)。 |
-| 豆包工作 | `Library/Application Support/DoubaoWork/Default/.doubaowork/agent_mode/workspace/.user_skills` | 同级 `.skills` 为预装内容，只查看。已核对桌面应用 2.25.18 的目录，以及随产品分发的 `skill-creator-for-work` 对 `workspace/.user_skills` 的说明。主目录下的 `DoubaoWork/skills` 空文件夹不作为应用读取用户技能的依据。 |
+| 豆包工作（旧版独立包） | `Library/Application Support/DoubaoWork/Default/.doubaowork/agent_mode/workspace/.user_skills` | 同级 `.skills` 为预装内容，只查看。已核对旧版桌面应用的目录，以及随产品分发的 `skill-creator-for-work` 对 `workspace/.user_skills` 的说明。 |
+| 豆包工作（新版 `Doubao.app`，已核对 2.41.16） | `Library/Application Support/Doubao/Default/.doubao/agent_mode/workspace/.user_skills` | 同级 `.skills` 为预装内容，只查看。使用应用包或 `Default/.doubao/agent_mode` 识别工作模式，单独存在的 `Library/Application Support/Doubao` 目录不足以识别。 |
 | WorkBuddy | `.workbuddy/skills` | 市场、插件与连接器另列。用户目录已核对产品分发的 `find-skills` 指引；安装与开关行为见 [WorkBuddy 官方说明](https://www.workbuddy.cn/docs/workbuddy/From-Beginner-to-Expert-Guide/Function-Description/Skills-Market)。 |
 
-产品内的独立技能开关没有接入 SP；数量按目录与已知手动调用标记统计。豆包工作的本次支持针对上述 macOS 桌面应用目录；改变内部目录的其他版本需要重新核对。未启动三款应用执行技能，不把文件可读与分配检查称作产品内调用成功。
+两版都有安装证据时，Skill Pilot 仍显示一个「豆包工作」，盘点两版的用户技能目录。已有技能条目保留原位置，新增分配默认写入新版目录。两版预装目录都受只读保护。主目录下的 `DoubaoWork/skills` 空文件夹不足以证明应用从这里读取用户技能。
 
-## 验证
+数量按目录和已知手动调用标记统计。产品内的独立技能开关及实际调用不在本次验证范围内。
+
+## 首次接入验证
 
 10 项新增回归覆盖空用户隔离、只安装应用、只有配置目录、不同应用位置、三款各自从零完成首次整理与分配后撤销、内置目录保护、旧自定义记录、已有用户批量接入及撤销、共享目录约束、忽略空 agent 后恢复。
 
