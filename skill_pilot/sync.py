@@ -244,6 +244,15 @@ def assignment_entries(name, agents, home=None, catalog=None):
     return sorted(chosen)
 
 
+def retained_layout_entries(home, name, assigned, entries, catalog):
+    layouts = [p for p in catalog if p['id'] in assigned and p.get('previous_link_root')]
+    if not layouts:
+        return set()
+    target = (home / '.skill-pilot/store' / name).resolve()
+    return {entry for entry in entries if any(profiles.previous_layout_entry(p, entry) for p in layouts)
+            and (home / entry).is_symlink() and (home / entry).resolve() == target}
+
+
 def disabled_lists(registry, home, agent_ids=None):
     catalog = profiles.managed(home, agent_ids)
     external = external_disable_rules(registry, home)
@@ -351,7 +360,8 @@ def reconcile_assignments(registry, home, checked, changed_names, entries_overri
             protected = [entry for entry in entries[name]
                          if (home / entry in watched or home / entry / 'SKILL.md' in watched) and
                          not any(profiles.reads(p, entry) for p in catalog if p['id'] in blocked)]
-            desired = sorted(set(desired) | set(protected))
+            desired = sorted(set(desired) | set(protected) |
+                             retained_layout_entries(home, name, skill['assigned_agents'], entries[name], catalog))
         desired = [entry for entry in desired if entry not in preserved]
         # Validate the entire chain before rewriting or removing any entry.
         for relative in sorted((entries[name] | set(desired)) - preserved):

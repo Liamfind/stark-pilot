@@ -3380,6 +3380,8 @@ def run(json_output=False):
                     return
                 raise SystemExit("已有看板正在启动或退出，请稍后再打开。")
             operations.bootstrap(target_home())
+        else:
+            operations.migrate_skill_layout(target_home())
         server = Dashboard(resume['inventory'] if resume else {'home': str(target_home()), 'deferred': True}, resume)
         server.reload_callback = lambda: runtime.replace(server, lock)
         server.start_agents_scan()

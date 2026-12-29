@@ -1,11 +1,12 @@
 import json
+import shutil
 import tempfile
 import unittest
 from pathlib import Path
 from unittest.mock import patch
 
 from tests import set_up_home
-from skill_pilot import agent_discovery, agents, operations, profiles, projects, store
+from skill_pilot import agent_discovery, agents, cleanup, operations, profiles, projects, store
 from skill_pilot.scan import scan, suggestions
 from skill_pilot.sync import visibility
 
@@ -147,6 +148,78 @@ class AgentDetectionTests(unittest.TestCase):
         self.assertTrue((self.home / user_roots[0] / 'skill-pilot').is_symlink())
         self.assertTrue((self.home / user_roots[1] / 'old-user').is_symlink())
         self.assertFalse((self.home / user_roots[1] / 'skill-pilot').exists())
+
+    def organize_legacy_doubao(self, home):
+        (home / 'Applications/DoubaoWork.app').mkdir(parents=True)
+        old = home / LEGACY_DOUBAO_WORKSPACE / '.user_skills/sample'
+        old.mkdir(parents=True)
+        (old / 'SKILL.md').write_text('---\nname: sample\ndescription: Sample\n---\n')
+        ids = ['codex', 'doubaowork']
+        store.apply(store.preview(home, ids)['plan_id'], home, ids)
+        return old
+
+    def test_upgrade_migrates_registered_links_with_or_without_legacy_data(self):
+        for keep_data in (False, True):
+            with self.subTest(keep_data=keep_data):
+                home = self.home / str(keep_data)
+                old = self.organize_legacy_doubao(home)
+                (home / 'Applications/DoubaoWork.app').rmdir()
+                if not keep_data:
+                    shutil.rmtree(home / 'Library/Application Support/DoubaoWork')
+                (home / 'Applications/Doubao.app').mkdir()
+                operations.table(home)
+                cleanup.preview(['sample'], home)
+                operations.migrate_skill_layout(home)
+                new = home / DOUBAO_WORKSPACE / '.user_skills/sample'
+                self.assertTrue(new.is_symlink())
+                self.assertEqual(new.resolve(), home / '.skill-pilot/store/sample')
+                self.assertEqual(old.is_symlink(), keep_data)
+                self.assertIsNone(operations.migrate_skill_layout(home))
+
+    def test_coexisting_legacy_link_survives_other_assignments_and_undo(self):
+        old = self.organize_legacy_doubao(self.home)
+        (self.home / 'Applications/Doubao.app').mkdir()
+        added = operations.apply_assign(
+            [{'skill': 'sample', 'agent': 'codex', 'enabled': True}], home=self.home)
+        new = self.home / DOUBAO_WORKSPACE / '.user_skills/sample'
+        self.assertTrue(old.is_symlink())
+        self.assertTrue(new.is_symlink())
+        operations.undo(added['id'], home=self.home)
+        self.assertTrue(old.is_symlink())
+        operations.apply_assign(
+            [{'skill': 'sample', 'agent': 'doubaowork', 'enabled': False}], home=self.home)
+        self.assertFalse(old.is_symlink())
+        self.assertFalse(new.is_symlink())
+
+    def test_historical_restore_stops_before_touching_newly_protected_files(self):
+        original = self.skill(DOUBAO_WORKSPACE + '/.skills', 'old-builtin')
+        with patch.object(profiles, 'readonly_roots', return_value=set()):
+            backup = store.backup(self.home, {'roots': [DOUBAO_WORKSPACE], 'plan_id': '', 'before': {}},
+                                  lambda path: store.guard(path, self.home))
+        added = self.skill(DOUBAO_WORKSPACE + '/.skills', 'new-builtin')
+        with self.assertRaisesRegex(ValueError, '不安全的位置|只读目录'):
+            store.restore(backup['backup_id'], self.home)
+        self.assertTrue((original / 'SKILL.md').is_file())
+        self.assertTrue((added / 'SKILL.md').is_file())
+
+    def test_historical_custom_builtin_profile_retires_without_blocking_other_agents(self):
+        root = DOUBAO_WORKSPACE + '/.skills'
+        self.skill(root, 'builtin-sample')
+        self.skill('.codex/skills', 'codex-sample')
+        with patch.object(profiles, 'ADDITIONAL_PROFILES', []), \
+                patch.object(profiles, '_NEW_DOUBAO_BUILTIN', 'unused-test-root'):
+            store.apply(store.preview(self.home, ['codex'])['plan_id'], self.home, ['codex'])
+            request = [{'id': 'historical-doubao', 'name': '旧自定义豆包', 'skill_root': root}]
+            plan = agents.preview_join(request, self.home)
+            agents.join(request, plan['plan_id'], home=self.home)
+        before = store.physical_state(self.home / root)
+        operations.table(self.home)
+        _, registry, managed = operations.load(self.home)
+        self.assertEqual(managed, ['codex'])
+        self.assertEqual(registry['skills']['builtin-sample']['assigned_agents'], [])
+        self.assertEqual(registry['skills']['builtin-sample']['entries'], [])
+        self.assertEqual(visibility(self.home)['codex']['available'], ['codex-sample'])
+        self.assertEqual(store.physical_state(self.home / root), before)
 
     def test_each_empty_agent_can_complete_first_setup_and_receive_a_skill(self):
         for profile in profiles.ADDITIONAL_PROFILES:

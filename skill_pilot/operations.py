@@ -20,7 +20,7 @@ from . import codex_config, plugin_skills, profiles, projects
 from .scan import SKIP_CONTENT, content_digest, metadata, scan_root, tokens, disabled_rules, read_disabled, is_disabled
 from .store import (PROJECT, _restore, backup, backup_kind, check_links, git_tree, guard, physical_state, remove,
                     target_home, transaction, write_allowed, write_json, write_json_atomic)
-from .sync import (assignment_entries, reconcile_assignments, visibility, cell_notes, notes,
+from .sync import (assignment_entries, reconcile_assignments, retained_layout_entries, visibility, cell_notes, notes,
                    external_disable_rules, externally_disabled, effective_assignments, disabled_lists,
                    reuse_directory_lookups)
 from .sources import github, normalize
@@ -77,7 +77,9 @@ def load(home=None):
     all_profs = profiles.all_profiles(home)
     catalog = {p['id']: p for p in all_profs}
     agents_file = home / '.skill-pilot/agents.json'
-    agent_ids = profiles.state(home)['onboarded'] if agents_file.is_file() else [p['id'] for p in profiles.PROFILES]
+    local = profiles.state(home)
+    agent_ids = local['onboarded'] if agents_file.is_file() else [p['id'] for p in profiles.PROFILES]
+    retired = profiles.retired_profiles(local)
     if not set(agent_ids) <= catalog.keys():
         raise ValueError('有 Agent 的接入档案没有读懂，请先核对。')
     builtin_ids = {p['id'] for p in profiles.PROFILES}
@@ -92,8 +94,13 @@ def load(home=None):
     for name, skill in registry['skills'].items():
         if not _SKILL_NAME_RE.fullmatch(name):
             raise ValueError('登记表中的技能名称不正确。')
+        if retired:
+            skill['assigned_agents'] = [a for a in skill['assigned_agents'] if a not in retired]
+            skill['entries'] = [e for e in skill.get('entries', []) if not any(
+                profiles.reads(p, e) for p in retired.values())]
         for entry in skill.get('entries', []):
-            if not any(profiles.reads(p, entry) for p in managed_profiles):
+            if not any(profiles.reads(p, entry) or profiles.previous_layout_entry(p, entry)
+                       for p in managed_profiles):
                 raise ValueError('登记表中有不属于已接入 Agent 的技能入口。')
             has_parent_ref = ('..' in entry.split('/') if isinstance(entry, str) and '\\' not in entry
                               else '..' in Path(entry).parts)
@@ -620,7 +627,8 @@ def _recheck_assignment_body(changes, home, registry, agents, cancelled, review_
                 retained.add(entry)
         covered.update(p['id'] for p in catalog if p['id'] in assigned and
                        any(profiles.reads(p, entry) for entry in retained))
-        desired = sorted(set(assignment_entries(name, sorted(assigned - covered), home)) | retained)
+        desired = sorted(set(assignment_entries(name, sorted(assigned - covered), home)) | retained |
+                         retained_layout_entries(home, name, assigned, live_entries.get(name, ()), catalog))
         placements[name], preserved[name] = desired, kept
         for change in duplicate_removals:
             if change['skill'] != name:
@@ -1344,9 +1352,59 @@ def reconcile_observed(agent, home=None):
     return _run(home, registry, agents, expected, f'补记了 {len(names)} 个已有的 {agent} 技能分配', mutate)
 
 
+def migrate_skill_layout(home):
+    if not write_allowed(home) or not (home / '.skill-pilot/registry.json').is_file():
+        return
+    catalog = profiles.managed(home)
+    layout = next((p for p in catalog if p.get('previous_link_root')), None)
+    if layout is None:
+        return
+    expected = revision(home, [p['id'] for p in catalog])
+    home, registry, agents = load(home)
+    protected = {(home / r).resolve() for r in profiles.readonly_roots(home)}
+    changes = {}
+    for name, skill in registry['skills'].items():
+        relative = (Path(layout['link_root']) / name).as_posix()
+        path = home / relative
+        target = home / '.skill-pilot/store' / name
+        parent = path.parent.resolve()
+        if (layout['id'] in skill['assigned_agents'] and
+                relative not in skill['entries'] and
+                any(profiles.previous_layout_entry(layout, e) for e in skill.get('entries', [])) and
+                parent.is_relative_to(home) and not any(parent.is_relative_to(r) for r in protected) and
+                (target / 'SKILL.md').is_file() and
+                (not path.exists() or path.is_symlink()) and
+                (not path.is_symlink() or path.resolve() == target.resolve())):
+            changes[name] = relative
+    if not changes:
+        return
+
+    def mutate(current, checked):
+        before = visibility(home, catalog, digest=False)
+        for name, relative in changes.items():
+            path = checked(home / relative)
+            target = checked(home / '.skill-pilot/store' / name)
+            check_links(target, home)
+            if any(path.parent.resolve().is_relative_to(root) for root in protected):
+                raise ValueError('新版技能入口指向只读目录，已停止操作。')
+            if path.is_symlink():
+                if path.resolve() != target.resolve():
+                    raise ValueError('新版技能入口出现外部改动，请先核对。')
+            else:
+                checked(path.parent).mkdir(parents=True, exist_ok=True)
+                path.symlink_to(str(target), target_is_directory=True)
+            entries = current['skills'][name]['entries']
+            current['skills'][name]['entries'] = sorted(set(entries) | {relative})
+        before[layout['id']]['available'] = sorted(set(before[layout['id']]['available']) | changes.keys())
+        return sorted(changes), [], {'_expected_visibility': {a: before[a]['available'] for a in agents}}
+
+    return _run(home, registry, agents, expected, '补齐新版豆包工作技能入口', mutate)
+
+
 def bootstrap(home):  # 首次安装；撤销或撤下后不再自动安装。
     if not write_allowed(home) or not (home / '.skill-pilot/registry.json').is_file():
         return
+    migrate_skill_layout(home)
     _, registry, agents = load(home)
     if 'skill-pilot' in registry['skills'] or any('skill-pilot' in r['skills'] for r in history(home)):
         return

@@ -371,18 +371,32 @@ def _restore(home, backup_id, checked):
     manifest = json.loads((directory / "manifest.json").read_text())
     if manifest["home"] != str(home):
         raise ValueError("这份备份属于另一个目录，不能在这里还原。")
-    protected = manifest.get("protected", sorted(profiles.readonly_roots(home)))
+    current = profiles.readonly_roots(home)
+    current |= {(home / p).resolve().relative_to(home).as_posix() for p in current
+                if (home / p).resolve().is_relative_to(home)}
+    protected = current | set(manifest.get("protected", []))
+
+    def is_protected(relative):
+        return any(profiles.is_relative_to(relative, root) for root in protected)
+
     with tarfile.open(directory / "files.tar") as archive:
         for relative in manifest["paths"]:
             checked(home / relative)
-            if any(relative == p or relative.startswith(p + "/") for p in protected):
+            if is_protected(relative) or is_protected(plain_path((home / relative).resolve()).relative_to(home)):
                 raise ValueError("备份涉及只读目录，已停止还原。")
-        for member in archive.getmembers():
+        members = archive.getmembers()
+        archived_links = {profiles._norm_rel(m.name) for m in members if m.issym()}
+        for member in members:
             destination = checked(home / member.name)
+            link_unchanged = (member.issym() and (destination.is_symlink() or is_junction(destination)) and
+                              readlink(destination) == member.linkname)
             if (not destination.is_relative_to(home) or ".." in Path(member.name).parts or
                     Path(member.name).is_absolute() or
                     not any(member.name == p or member.name.startswith(p + "/") for p in manifest["paths"]) or
-                    any(member.name == p or member.name.startswith(p + "/") for p in protected)):
+                    any(profiles._norm_rel(parent) in archived_links for parent in Path(member.name).parents) or
+                    is_protected(member.name) or is_protected(plain_path(destination.resolve()).relative_to(home)) or
+                    (not member.isdir() and not link_unchanged and
+                     any(profiles.is_relative_to(p, member.name) for p in protected))):
                 raise ValueError("备份里有不安全的位置，已经停止还原。")
             if member.issym():
                 target = Path(member.linkname)
@@ -391,9 +405,9 @@ def _restore(home, backup_id, checked):
                 raise ValueError("备份里有不支持的文件，已经停止还原。")
         def remove_unprotected(path):
             relative = path.relative_to(home).as_posix()
-            if any(relative == p or relative.startswith(p + '/') for p in protected):
+            if is_protected(relative):
                 return
-            if (any(p.startswith(relative + '/') for p in protected) and
+            if (any(profiles.is_relative_to(p, relative) for p in protected) and
                     path.is_dir() and not path.is_symlink() and not is_junction(path)):
                 checked(path)
                 for child in path.iterdir():
@@ -405,7 +419,7 @@ def _restore(home, backup_id, checked):
 
         for relative in manifest["paths"]:
             path = checked(home / relative)
-            if path.is_dir() and not path.is_symlink() and relative in manifest["existing"]:
+            if path.is_dir() and not path.is_symlink() and not is_junction(path) and relative in manifest["existing"]:
                 for child in path.iterdir():
                     remove_unprotected(child)
             else:
