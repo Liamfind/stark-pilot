@@ -7,10 +7,15 @@ from pathlib import Path
 
 def readlink(path):
     value = os.readlink(path)
-    if os.name == 'nt':
-        if value.startswith('\\\\?\\UNC\\'):
-            return '\\\\' + value[8:]
-        return value.removeprefix('\\\\?\\')
+    return _without_extended_prefix(value) if os.name == 'nt' else value
+
+
+def _without_extended_prefix(value):
+    if value[:8].upper() == '\\\\?\\UNC\\':
+        return '\\\\' + value[8:]
+    if (value.startswith('\\\\?\\') and len(value) >= 7 and
+            value[4].isascii() and value[4].isalpha() and value[5:7] in (':\\', ':/')):
+        return value[4:]
     return value
 
 
@@ -20,9 +25,14 @@ def plain_path(path):
     Path.resolve() keeps the prefix when a missing parent folder appears while it is resolving.
     """
     value = str(path)
-    if value.startswith('\\\\?\\UNC\\'):
-        return Path('\\\\' + value[8:])
-    return Path(value[4:]) if value.startswith('\\\\?\\') else Path(path)
+    if os.name != 'nt' and value.startswith('\\\\?\\/'):
+        return Path(value[4:])
+    return Path(_without_extended_prefix(value))
+
+
+def archive_link_target(value):
+    """Read both legacy tarfile link names and normalized Windows targets."""
+    return plain_path(value) if os.name == 'nt' else Path(value)
 
 
 def rmtree(path, ignore_errors=False):

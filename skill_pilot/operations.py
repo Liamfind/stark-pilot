@@ -4,7 +4,7 @@ from .platform_support import rmtree
 import copy
 from concurrent.futures import ThreadPoolExecutor
 from contextvars import ContextVar
-from .platform_support import fcntl, is_junction, readlink
+from .platform_support import archive_link_target, fcntl, is_junction, readlink
 import hashlib
 import json
 import logging
@@ -1818,15 +1818,15 @@ def undo(operation_id, expected=None, home=None):
                 if member.islnk() or member.isdev() or member.isfifo():
                     raise ValueError('备份里有不支持的文件，已经停止还原。')
                 if member.issym():
-                    target = Path(member.linkname)
+                    target = archive_link_target(member.linkname)
                     guard(target if target.is_absolute() else destination.parent / target, home)
             for member in members:
                 destination = home / member.name
-                if member.issym() and Path(member.linkname).is_absolute():
+                if member.issym() and archive_link_target(member.linkname).is_absolute():
                     destination.parent.mkdir(parents=True, exist_ok=True)
                     if destination.is_symlink() or destination.exists():
                         destination.unlink()
-                    target = Path(member.linkname)
+                    target = archive_link_target(member.linkname)
                     absolute_target = target if target.is_absolute() else destination.parent / target
                     if os.name == 'nt' and member.pax_headers.get('skill-pilot.junction') == 'True':
                         import _winapi
