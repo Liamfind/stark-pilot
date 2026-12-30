@@ -3,13 +3,58 @@ import subprocess
 import sys
 import tempfile
 import unittest
-from pathlib import Path
+from pathlib import Path, PureWindowsPath
+from types import SimpleNamespace
+from unittest.mock import patch
 
+from skill_pilot import platform_support
 from skill_pilot.platform_support import fcntl
 from skill_pilot import codex_config, store
+from tests import set_up_home
 
 
 class PlatformTests(unittest.TestCase):
+    def test_windows_archive_targets_strip_extended_drive_and_unc_prefixes(self):
+        with patch.object(platform_support, 'os', SimpleNamespace(name='nt')), \
+                patch.object(platform_support, 'Path', PureWindowsPath):
+            target = platform_support.archive_link_target
+            self.assertEqual(target(r'\\?\C:\Shared Skills'), target(r'c:/Shared Skills'))
+            self.assertEqual(target(r'\\?\UNC\server\share\skills'), target(r'\\server\share\skills'))
+            self.assertNotEqual(target(r'\\?\C:\Shared Skills'), target(r'C:\Other Skills'))
+            self.assertFalse(target(r'..\Shared Skills').is_absolute())
+            device = r'\\?\GLOBALROOT\Device\Disk'
+            self.assertEqual(str(target(device)), device)
+
+    @unittest.skipUnless(os.name == 'nt', 'Windows legacy symlink archive')
+    def test_legacy_archive_restores_unchanged_link_with_protected_child(self):
+        import tarfile
+        with tempfile.TemporaryDirectory(prefix='restore links ') as directory:
+            set_up_home(self, Path(directory) / 'Home with spaces')
+            root = self.home / '.claude/skills'
+            target = self.home / 'Skill backing'
+            protected = target / 'synced'
+            protected.mkdir(parents=True)
+            (protected / 'builtin.txt').write_text('keep')
+            root.parent.mkdir()
+            root.symlink_to(target, target_is_directory=True)
+            backup = store.backup(self.home, {'roots': ['.claude/skills'], 'plan_id': '', 'before': {}},
+                                  lambda path: store.guard(path, self.home))
+            folder = self.home / '.skill-pilot/backups' / backup['backup_id']
+            with tarfile.open(folder / 'files.tar') as original, tarfile.open(folder / 'legacy.tar', 'w') as legacy:
+                for member in original.getmembers():
+                    if member.name == '.claude/skills':
+                        self.assertEqual(member.linkname, str(target))
+                        member.linkname = '\\\\?\\' + str(target)
+                    legacy.addfile(member, original.extractfile(member) if member.isfile() else None)
+            (folder / 'legacy.tar').replace(folder / 'files.tar')
+            (protected / 'updated.txt').write_text('added after backup')
+
+            store.restore(backup['backup_id'], self.home)
+
+            self.assertEqual(root.resolve(), target)
+            self.assertEqual((protected / 'builtin.txt').read_text(), 'keep')
+            self.assertEqual((protected / 'updated.txt').read_text(), 'added after backup')
+
     @unittest.skipUnless(os.name == 'nt', 'Windows link types during copy')
     def test_copy_keeps_directory_file_and_dangling_link_types(self):
         import stat

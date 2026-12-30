@@ -1,5 +1,5 @@
 from .platform_support import copytree
-from .platform_support import plain_path, readlink, rmtree, is_junction
+from .platform_support import archive_link_target, plain_path, readlink, rmtree, is_junction
 """Backed-up local migration and guarded, reversible writes."""
 from .platform_support import fcntl, user_home, user_id, check_directory_links
 import hashlib
@@ -36,7 +36,7 @@ def write_allowed(home):
 
 def guard(path, home):
     home = plain_path(Path(home).resolve())
-    path = Path(str(path).removeprefix('\\\\?\\')).absolute()
+    path = plain_path(path).absolute()
     if not write_allowed(home):
         raise ValueError("当前处于只读模式或目录不受管理，文件没有改动。")
     # 先换成真实路径再比较。macOS 临时目录的 /var 指向 /private/var，
@@ -303,7 +303,7 @@ def backup(home, plan, checked, kind="organize", *, in_progress=False):
     directory.mkdir(parents=True)
     paths = plan["roots"] + [".skill-pilot/" + n for n in ("store", "bases", "registry.json", "agents.json", "projects.json")]
     for relative in list(paths):
-        real = (home / relative).resolve()
+        real = plain_path((home / relative).resolve())
         if real != home / relative and real.is_dir() and (kind != 'operation' or real.is_relative_to(home)):
             paths.append(real.relative_to(home).as_posix())
     protected_roots = profiles.readonly_roots(home)
@@ -321,7 +321,7 @@ def backup(home, plan, checked, kind="organize", *, in_progress=False):
             except OSError:
                 return
             if stat.S_ISLNK(st.st_mode) or (os.name == 'nt' and is_junction(Path(path_str))):
-                if not Path(path_str).resolve().is_relative_to(home):
+                if not plain_path(Path(path_str).resolve()).is_relative_to(home):
                     protected_roots.add(relative)
                     protected_prefixes = tuple(p + '/' for p in protected_roots)
             elif stat.S_ISDIR(st.st_mode):
@@ -332,8 +332,8 @@ def backup(home, plan, checked, kind="organize", *, in_progress=False):
             protect_external(os.fspath(home / relative), relative)
         paths = [r for r in paths if r not in protected_roots and not r.startswith(protected_prefixes)]
     paths = sorted(set(paths))
-    protected = sorted(protected_roots | {(home / p).resolve().relative_to(home).as_posix() for p in protected_roots
-                                          if (home / p).resolve().is_relative_to(home)})
+    resolved = {plain_path((home / p).resolve()) for p in protected_roots}
+    protected = sorted(protected_roots | {p.relative_to(home).as_posix() for p in resolved if p.is_relative_to(home)})
     protected_set = set(protected)
     protected_tar_prefixes = tuple(p + '/' for p in protected)
     manifest = {"backup_id": backup_id, "kind": kind, "home": str(home), "plan_id": plan["plan_id"], "paths": paths,
@@ -352,10 +352,10 @@ def backup(home, plan, checked, kind="organize", *, in_progress=False):
                 original = home / info.name
                 if is_junction(original):
                     info.type = tarfile.SYMTYPE
-                    info.linkname = readlink(original)
                     info.size = 0
                     info.pax_headers['skill-pilot.junction'] = 'True'
                 if info.issym():
+                    info.linkname = readlink(original)
                     info.pax_headers['skill-pilot.directory-link'] = str(bool(original.lstat().st_file_attributes & stat.FILE_ATTRIBUTE_DIRECTORY))
             return info
         for relative in manifest["existing"]:
@@ -371,29 +371,43 @@ def _restore(home, backup_id, checked):
     manifest = json.loads((directory / "manifest.json").read_text())
     if manifest["home"] != str(home):
         raise ValueError("这份备份属于另一个目录，不能在这里还原。")
-    protected = manifest.get("protected", sorted(profiles.readonly_roots(home)))
+    current = profiles.readonly_roots(home)
+    resolved = {plain_path((home / p).resolve()) for p in current}
+    current |= {p.relative_to(home).as_posix() for p in resolved if p.is_relative_to(home)}
+    protected = current | set(manifest.get("protected", []))
+
+    def is_protected(relative):
+        return any(profiles.is_relative_to(relative, root) for root in protected)
+
     with tarfile.open(directory / "files.tar") as archive:
         for relative in manifest["paths"]:
             checked(home / relative)
-            if any(relative == p or relative.startswith(p + "/") for p in protected):
+            if is_protected(relative) or is_protected(plain_path((home / relative).resolve()).relative_to(home)):
                 raise ValueError("备份涉及只读目录，已停止还原。")
-        for member in archive.getmembers():
+        members = archive.getmembers()
+        archived_links = {profiles._norm_rel(m.name) for m in members if m.issym()}
+        for member in members:
             destination = checked(home / member.name)
+            link_unchanged = (member.issym() and (destination.is_symlink() or is_junction(destination)) and
+                              str(archive_link_target(readlink(destination))) == str(archive_link_target(member.linkname)))
             if (not destination.is_relative_to(home) or ".." in Path(member.name).parts or
                     Path(member.name).is_absolute() or
                     not any(member.name == p or member.name.startswith(p + "/") for p in manifest["paths"]) or
-                    any(member.name == p or member.name.startswith(p + "/") for p in protected)):
+                    any(profiles._norm_rel(parent) in archived_links for parent in Path(member.name).parents) or
+                    is_protected(member.name) or is_protected(plain_path(destination.resolve()).relative_to(home)) or
+                    (not member.isdir() and not link_unchanged and
+                     any(profiles.is_relative_to(p, member.name) for p in protected))):
                 raise ValueError("备份里有不安全的位置，已经停止还原。")
             if member.issym():
-                target = Path(member.linkname)
+                target = archive_link_target(member.linkname)
                 checked(target if target.is_absolute() else destination.parent / target)
             if member.islnk() or member.isdev() or member.isfifo():
                 raise ValueError("备份里有不支持的文件，已经停止还原。")
         def remove_unprotected(path):
             relative = path.relative_to(home).as_posix()
-            if any(relative == p or relative.startswith(p + '/') for p in protected):
+            if is_protected(relative):
                 return
-            if (any(p.startswith(relative + '/') for p in protected) and
+            if (any(profiles.is_relative_to(p, relative) for p in protected) and
                     path.is_dir() and not path.is_symlink() and not is_junction(path)):
                 checked(path)
                 for child in path.iterdir():
@@ -405,7 +419,7 @@ def _restore(home, backup_id, checked):
 
         for relative in manifest["paths"]:
             path = checked(home / relative)
-            if path.is_dir() and not path.is_symlink() and relative in manifest["existing"]:
+            if path.is_dir() and not path.is_symlink() and not is_junction(path) and relative in manifest["existing"]:
                 for child in path.iterdir():
                     remove_unprotected(child)
             else:
@@ -417,7 +431,7 @@ def _restore(home, backup_id, checked):
             if os.name == 'nt' and member.issym():
                 destination = home / member.name
                 destination.parent.mkdir(parents=True, exist_ok=True)
-                target = Path(member.linkname)
+                target = archive_link_target(member.linkname)
                 absolute_target = target if target.is_absolute() else destination.parent / target
                 if member.pax_headers.get('skill-pilot.junction') == 'True':
                     import _winapi

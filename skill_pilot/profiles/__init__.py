@@ -12,6 +12,8 @@ _IS_NT = sys.platform == 'win32'
 CATALOG = json.loads(Path(__file__).with_name('catalog.json').read_text())
 PROFILES = CATALOG['profiles']
 ADDITIONAL_PROFILES = CATALOG['additional_profiles']
+_DOUBAO_PROFILE = next(p for p in ADDITIONAL_PROFILES if p['id'] == 'doubaowork')
+_NEW_DOUBAO_BUILTIN = Path(_DOUBAO_PROFILE['preferred_layout']['link_root']).with_name('.skills').as_posix()
 
 
 def evidence(profile, home, applications=None):
@@ -37,19 +39,43 @@ def _evidence(detect, home, applications):
 
 def _select_layout(profile, home, applications):
     layout = profile.get('preferred_layout')
-    if not layout or not _evidence(layout['detect'], home, applications):
+    if not layout:
         return profile
     primary = layout['link_root']
+    if not _evidence(layout['detect'], home, applications):
+        return {**profile, 'inactive_link_root': primary}
     roots = [primary]
     if _evidence(profile['detect'], home, applications):
         roots.extend(profile['skill_roots'])
-    return {**profile, 'skill_roots': roots, 'link_root': primary}
+    return {**profile, 'skill_roots': roots, 'link_root': primary, 'previous_link_root': profile['link_root']}
+
+
+def previous_layout_entry(profile, entry):
+    root = profile.get('previous_link_root')
+    return bool(root and _norm_rel(Path(entry).parent) == _norm_rel(root))
+
+
+def known_layout_entry(profile, entry):
+    if previous_layout_entry(profile, entry):
+        return True
+    root = profile.get('inactive_link_root')
+    return bool(root and _norm_rel(Path(entry).parent) == _norm_rel(root))
+
+
+def retired_profiles(local):
+    return {p['id']: p for p in local.get('custom', [])
+            if any(is_relative_to(r, _NEW_DOUBAO_BUILTIN) for r in p['skill_roots'])}
 
 
 def state(home):
     path = Path(home) / '.skill-pilot/agents.json'
-    return (json.loads(path.read_text()) if path.is_file() else
-            {'onboarded': [], 'ignored': list(CATALOG['default_ignored'])})
+    if not path.is_file():
+        return {'onboarded': [], 'ignored': list(CATALOG['default_ignored'])}
+    local = json.loads(path.read_text())
+    retired = retired_profiles(local)
+    if retired:
+        local['onboarded'] = [a for a in local['onboarded'] if a not in retired]
+    return local
 
 
 def validate(profile):
@@ -79,7 +105,8 @@ def validate(profile):
 
 def all_profiles(home=None, applications=None):
     local = state(home) if home is not None else {}
-    custom = local.get('custom', [])
+    retired = retired_profiles(local)
+    custom = [p for p in local.get('custom', []) if p['id'] not in retired]
     # A previously enrolled agent keeps its saved roots and behavior.
     saved = set(local.get('onboarded', [])) | set(local.get('ignored', []))
     profiles = list(PROFILES) + [p for p in ADDITIONAL_PROFILES
@@ -155,7 +182,7 @@ def reads(profile, entry):
 
 def readonly_roots(home=None):
     return {r for p in all_profiles(home) for r, _ in p['readonly_roots']} | {
-        r for r, category in CATALOG['classified_roots'] if category != 'ignored'}
+        r for r, category in CATALOG['classified_roots'] if category != 'ignored'} | {_NEW_DOUBAO_BUILTIN}
 
 
 def exclusions(root, home=None):

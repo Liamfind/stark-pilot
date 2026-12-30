@@ -76,7 +76,7 @@ def validate_project_root(raw, home, *, stored=False):
                'Program Files', 'Program Files (x86)', 'System Volume Information', '$Recycle.Bin')
     catalog = profiles.all_profiles(home)
     agent_roots = {r for p in catalog for r in p['skill_roots']}
-    agent_roots.update(r for p in catalog for r, _ in p['readonly_roots'])
+    agent_roots.update(profiles.readonly_roots(home))
     agent_roots.update(r for r, _ in profiles.CATALOG['classified_roots'])
     protected = {home / r for r in agent_roots | {'.skill-pilot'}}
     protected.update(p.resolve() for p in tuple(protected))
