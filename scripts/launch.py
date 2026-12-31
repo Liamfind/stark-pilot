@@ -57,15 +57,23 @@ def main():
                         Path(temporary).unlink(missing_ok=True)
                 except (OSError, ValueError):
                     pass
-        message = '看板未能打开。请在命令行运行 skill-pilot doctor 查看诊断，或查看用户目录下 .skill-pilot/logs/errors.jsonl。'
+        app_name = 'Stark Pilot'
+        cli_name = 'stark-pilot'
+        try:
+            from skill_pilot import brand
+            app_name = brand.APP_NAME
+            cli_name = brand.CLI_NAME
+        except Exception:
+            pass
+        message = f'看板未能打开。请在命令行运行 {cli_name} doctor 查看诊断，或查看用户目录下 .skill-pilot/logs/errors.jsonl。'
         try:
             if sys.platform == 'darwin':
                 subprocess.run(['/usr/bin/osascript', '-e',
-                    'display alert "Skill Pilot 暂时打不开" message ' + json.dumps(message, ensure_ascii=False)],
+                    f'display alert "{app_name} 暂时打不开" message ' + json.dumps(message, ensure_ascii=False)],
                     stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=60)
             elif os.name == 'nt':
                 import ctypes
-                ctypes.windll.user32.MessageBoxW(None, message, 'Skill Pilot 暂时打不开', 0x10)
+                ctypes.windll.user32.MessageBoxW(None, message, f'{app_name} 暂时打不开', 0x10)
         except (OSError, subprocess.SubprocessError):
             pass
         return 1

@@ -1,0 +1,29 @@
+# 复制到 /etc/caddy/Caddyfile 并把 hub.example.com 替换为你自己的子域名
+# Caddy 会自动申请并续期 Let's Encrypt HTTPS 证书
+
+hub.example.com {
+    encode zstd gzip
+
+    header {
+        Strict-Transport-Security "max-age=31536000; includeSubDomains"
+        X-Content-Type-Options "nosniff"
+        Referrer-Policy "no-referrer"
+    }
+
+    # 放行单文件 50 MB + 清单 20 MB 上传上限
+    request_body {
+        max_size 55MB
+    }
+
+    # 仅暴露 Team Hub API 路径
+    @api path /api/*
+    handle @api {
+        reverse_proxy 127.0.0.1:8765 {
+            header_up X-Real-IP {remote_host}
+        }
+    }
+
+    handle {
+        respond "Not Found" 404
+    }
+}

@@ -6,7 +6,11 @@ from pathlib import Path
 from .labels import atomic_write
 
 FILE_NAME = 'look.json'
-CHOICES = {'festival': ('auto', 'christmas', 'off'), 'pets': ('on', 'off')}   # 第一个是默认值
+CHOICES = {
+    'theme': ('stark-dark', 'stark-light', 'pixel'),
+    'festival': ('auto', 'christmas', 'off'),
+    'pets': ('on', 'off'),
+}   # 第一个是默认值
 _lock = threading.Lock()
 
 

@@ -14,7 +14,7 @@ import urllib.request
 from pathlib import Path
 from unittest.mock import patch
 
-from skill_pilot import diagnostics, self_update, store, version as app_version
+from skill_pilot import brand, diagnostics, self_update, store, version as app_version
 from skill_pilot.sources.github import git
 from skill_pilot.web.server import Dashboard
 from tests import set_up_home
@@ -301,7 +301,7 @@ class SelfUpdateTests(unittest.TestCase):
         self_update.apply(self.review(), self.home, self.code)
         self.assertEqual(extra.read_text(), 'leave this file alone')
         self.assertEqual(self.personal_before, personal_files(self.home))
-        cli = self.home / '.local/bin/skill-pilot'
+        cli = self.home / '.local/bin' / brand.CLI_NAME
         result = subprocess.run([str(cli), 'scan', '--json'], cwd=self.root,
             env={**os.environ, 'HOME': str(self.home), 'PATH': '/usr/bin:/bin', 'SKILL_PILOT_READ_ONLY': '1'},
             capture_output=True, text=True, timeout=10)
@@ -376,11 +376,11 @@ class SelfUpdateTests(unittest.TestCase):
         review = self.review()
         before = store.physical_state(self.code)
         entries_before = store.physical_state(self.home / 'Applications')
-        cli = self.home / '.local/bin/skill-pilot'
+        cli = self.home / '.local/bin' / brand.CLI_NAME
         cli_before = cli.read_bytes()
         def fail(project, home):
             cli.write_text('partially replaced launcher')
-            (home / 'Applications/Skill Pilot.app/Contents/Info.plist').write_text('incomplete')
+            (home / 'Applications' / brand.APP_BUNDLE_NAME / 'Contents/Info.plist').write_text('incomplete')
             raise ValueError('simulated installation failure')
         with patch.object(self_update, 'run_installer', side_effect=fail):
             with self.assertRaisesRegex(ValueError, '已恢复原版'):
@@ -596,7 +596,7 @@ class SelfUpdateProcessTests(unittest.TestCase):
         self.env = {**os.environ, 'HOME': str(self.home), 'SKILL_PILOT_HOME': str(self.home),
                     'PYTHONDONTWRITEBYTECODE': '1'}
         self.env.pop('SKILL_PILOT_READ_ONLY', None)
-        cli = str(self.home / '.local/bin/skill-pilot')
+        cli = str(self.home / '.local/bin' / brand.CLI_NAME)
         def command(*arguments):
             result = subprocess.run([cli, *arguments], cwd=self.root, env=self.env,
                                     capture_output=True, text=True, timeout=15)

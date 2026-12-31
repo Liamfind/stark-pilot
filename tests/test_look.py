@@ -45,35 +45,40 @@ class LookTests(unittest.TestCase):
             return response.read().decode('utf-8')
 
     def test_choice_is_saved_and_sent_with_the_page(self):
-        self.assertIn('data-festival-choice="auto"', self.page())
+        self.assertIn('data-theme="stark-dark" data-festival-choice="auto"', self.page())
         self.assertEqual(self.save('off'), 200)
-        self.assertEqual(json.loads(self.file.read_text(encoding='utf-8')), {'festival': 'off', 'pets': 'on'})
-        self.assertIn('<html lang="zh-CN" data-festival-choice="off" data-pets="on">', self.page())
+        self.assertEqual(json.loads(self.file.read_text(encoding='utf-8')), {'theme': 'stark-dark', 'festival': 'off', 'pets': 'on'})
+        self.assertIn('<html lang="zh-CN" data-theme="stark-dark" data-festival-choice="off" data-pets="on">', self.page())
         self.assertEqual(self.save('christmas'), 200)
-        self.assertIn('<html lang="zh-CN" data-festival-choice="christmas" data-pets="on">', self.page())
+        self.assertIn('<html lang="zh-CN" data-theme="stark-dark" data-festival-choice="christmas" data-pets="on">', self.page())
+        self.assertEqual(self.save('stark-light', 'theme'), 200)
+        self.assertIn('<html lang="zh-CN" data-theme="stark-light" data-festival-choice="christmas" data-pets="on">', self.page())
 
     def test_pets_and_festival_do_not_overwrite_each_other(self):
         self.assertEqual(self.save('christmas'), 200)
         self.assertEqual(self.save('off', 'pets'), 200)
-        self.assertIn('data-festival-choice="christmas" data-pets="off">', self.page())
+        self.assertEqual(self.save('pixel', 'theme'), 200)
+        self.assertIn('data-theme="pixel" data-festival-choice="christmas" data-pets="off">', self.page())
         self.assertEqual(self.save('auto'), 200)
-        self.assertEqual(look.load(self.home), {'festival': 'auto', 'pets': 'off'})
+        self.assertEqual(look.load(self.home), {'theme': 'pixel', 'festival': 'auto', 'pets': 'off'})
 
     def test_unknown_choice_or_broken_file_never_reaches_the_page(self):
         for value in ('"><script>', None, ['off']):
             self.assertGreaterEqual(self.save(value), 400)
             self.assertGreaterEqual(self.save(value, 'pets'), 400)
+            self.assertGreaterEqual(self.save(value, 'theme'), 400)
         self.assertGreaterEqual(self.save('on', 'other'), 400)
         self.assertFalse(self.file.exists())
         self.file.parent.mkdir(parents=True, exist_ok=True)
         for text in ('{"festival": "\\"><script>"}', '{"festival": ["off"]}', '[]', '不是 JSON'):
             self.file.write_text(text, encoding='utf-8')
-            self.assertEqual(look.load(self.home), {'festival': 'auto', 'pets': 'on'})
+            self.assertEqual(look.load(self.home), {'theme': 'stark-dark', 'festival': 'auto', 'pets': 'on'})
 
     def test_read_only_keeps_the_file_untouched(self):
         with mock.patch.dict(os.environ, {'SKILL_PILOT_READ_ONLY': '1'}):
             self.assertEqual(self.save('off'), 403)
             self.assertEqual(self.save('off', 'pets'), 403)
+            self.assertEqual(self.save('stark-light', 'theme'), 403)
         self.assertFalse(self.file.exists())
 
 

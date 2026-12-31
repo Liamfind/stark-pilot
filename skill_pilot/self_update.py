@@ -16,6 +16,7 @@ from datetime import datetime, timezone
 from functools import lru_cache
 from pathlib import Path
 
+from . import brand
 from .environment import tool_environment
 from .platform_support import is_junction, rmtree
 from .sources.github import git as repository_git
@@ -23,9 +24,9 @@ from .store import PROJECT, guard, write_allowed
 from .version import (OFFICIAL_DIRS, OFFICIAL_FILES, REQUIRED_FILES, _file_stamp as stamp,
                       format_version, is_official_path, is_safe_manifest_path, read_build, read_git_tree_version)
 
-SOURCE = 'https://github.com/Simonlau4/skill-pilot.git'
+SOURCE = 'https://github.com/Liamfind/stark-pilot.git'
 BRANCH = 'main'
-OFFICIAL_API = 'https://api.github.com/repos/Simonlau4/skill-pilot/'
+OFFICIAL_API = 'https://api.github.com/repos/Liamfind/stark-pilot/'
 CHECKS = 'actions/workflows/tests.yml/runs?branch=' + BRANCH + '&event=push&per_page=20'
 CHECK_LOOKUPS = 10
 PACKAGE_LIMIT = 64 * 1024 * 1024
@@ -676,7 +677,7 @@ def apply(review, home, project=PROJECT):
         marker = safe_path(project, RECORD)
         if marker.exists():
             shutil.copy2(marker, backup / 'record')
-        entries = [home / 'Applications/Skill Pilot.app', home / '.local/bin/skill-pilot']
+        entries = brand.macos_entries(home)
         if os.name == 'nt':
             from .windows_install import entries as windows_entries
             entries = windows_entries(home)

@@ -1,15 +1,17 @@
 <!doctype html>
-<html lang="zh-CN" data-festival-choice="__FESTIVAL__" data-pets="__PETS__">
+<html lang="zh-CN" data-theme="__THEME__" data-festival-choice="__FESTIVAL__" data-pets="__PETS__">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Skill Pilot</title>
-  <link rel="icon" type="image/svg+xml" href="/favicon.svg?token=__SESSION_TOKEN__">
+  <title>Stark Pilot</title>
+  <link id="favicon-link" rel="icon" type="image/svg+xml" href="/favicon-stark.svg?token=__SESSION_TOKEN__">
   <link rel="stylesheet" href="/app.css?token=__SESSION_TOKEN__">
   <link rel="stylesheet" href="/pixel.css?token=__SESSION_TOKEN__">
+  <link rel="stylesheet" href="/stark.css?token=__SESSION_TOKEN__">
   <script defer src="/vendor/gsap.min.js?token=__SESSION_TOKEN__"></script>
   <script defer src="/diagnostics.js?token=__SESSION_TOKEN__"></script>
   <script defer src="/pixel.js?token=__SESSION_TOKEN__"></script>
+  <script defer src="/stark.js?token=__SESSION_TOKEN__"></script>
   <script defer src="/app.js?token=__SESSION_TOKEN__"></script>
 </head>
 <body>
@@ -125,14 +127,16 @@
   </defs>
 </svg>
 
-<!-- 页头后面的像素风景，由 pixel.js 画 -->
+<!-- 页头后面的像素风景（pixel.js）与 Stark HUD 画布（stark.js） -->
 <div id="pixel-scene" class="pixel-scene" aria-hidden="true"><canvas></canvas></div>
+<div id="stark-scene" class="stark-scene" aria-hidden="true"><canvas></canvas></div>
 
 <header class="topbar">
   <div class="topbar-row">
     <button id="brand-home" class="brand" type="button" aria-label="回到首页">
-      <svg class="brand-mark" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true" focusable="false"><path fill="#D97757" d="M7 0h2v1h-2ZM6 1h4v1h-4ZM5 2h6v1h-6ZM2 9h1v1h-1ZM13 9h1v1h-1ZM1 10h2v1h-2ZM13 10h2v1h-2ZM1 11h3v1h-3ZM12 11h3v1h-3ZM1 12h2v1h-2ZM13 12h2v1h-2Z"/><path fill="#5566E8" d="M5 3h5v1h-5ZM4 4h2v1h-2ZM9 4h2v1h-2ZM4 5h1v1h-1ZM10 5h1v1h-1ZM4 6h1v1h-1ZM10 6h1v1h-1ZM4 7h2v1h-2ZM9 7h2v1h-2ZM4 8h7v1h-7ZM4 9h7v1h-7ZM4 10h7v1h-7ZM4 11h7v1h-7Z"/><path fill="#3F4EC4" d="M10 3h1v1h-1ZM11 4h1v1h-1ZM11 5h1v1h-1ZM11 6h1v1h-1ZM11 7h1v1h-1ZM11 8h1v1h-1ZM11 9h1v1h-1ZM11 10h1v1h-1ZM11 11h1v1h-1ZM5 12h6v1h-6Z"/><path fill="#25221E" d="M6 4h3v1h-3ZM5 5h1v1h-1ZM9 5h1v1h-1ZM5 6h1v1h-1ZM9 6h1v1h-1ZM6 7h3v1h-3Z"/><path fill="#FFFDF8" d="M6 5h1v1h-1Z"/><path fill="#CBD3FB" d="M7 5h2v1h-2ZM6 6h2v1h-2Z"/><path fill="#AEB9F9" d="M8 6h1v1h-1Z"/><path fill="#F2B632" d="M6 13h4v1h-4ZM6 14h1v1h-1ZM9 14h1v1h-1ZM7 15h2v1h-2Z"/><path fill="#F0803C" d="M7 14h2v1h-2Z"/></svg>
-      <span class="brand-name">Skill Pilot</span>
+      <svg class="brand-mark brand-mark-pixel" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true" focusable="false"><path fill="#D97757" d="M7 0h2v1h-2ZM6 1h4v1h-4ZM5 2h6v1h-6ZM2 9h1v1h-1ZM13 9h1v1h-1ZM1 10h2v1h-2ZM13 10h2v1h-2ZM1 11h3v1h-3ZM12 11h3v1h-3ZM1 12h2v1h-2ZM13 12h2v1h-2Z"/><path fill="#5566E8" d="M5 3h5v1h-5ZM4 4h2v1h-2ZM9 4h2v1h-2ZM4 5h1v1h-1ZM10 5h1v1h-1ZM4 6h1v1h-1ZM10 6h1v1h-1ZM4 7h2v1h-2ZM9 7h2v1h-2ZM4 8h7v1h-7ZM4 9h7v1h-7ZM4 10h7v1h-7ZM4 11h7v1h-7Z"/><path fill="#3F4EC4" d="M10 3h1v1h-1ZM11 4h1v1h-1ZM11 5h1v1h-1ZM11 6h1v1h-1ZM11 7h1v1h-1ZM11 8h1v1h-1ZM11 9h1v1h-1ZM11 10h1v1h-1ZM11 11h1v1h-1ZM5 12h6v1h-6Z"/><path fill="#25221E" d="M6 4h3v1h-3ZM5 5h1v1h-1ZM9 5h1v1h-1ZM5 6h1v1h-1ZM9 6h1v1h-1ZM6 7h3v1h-3Z"/><path fill="#FFFDF8" d="M6 5h1v1h-1Z"/><path fill="#CBD3FB" d="M7 5h2v1h-2ZM6 6h2v1h-2Z"/><path fill="#AEB9F9" d="M8 6h1v1h-1Z"/><path fill="#F2B632" d="M6 13h4v1h-4ZM6 14h1v1h-1ZM9 14h1v1h-1ZM7 15h2v1h-2Z"/><path fill="#F0803C" d="M7 14h2v1h-2Z"/></svg>
+      <svg class="brand-mark brand-mark-stark" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><circle cx="32" cy="32" r="29" fill="#0B0E14" stroke="#991B1B" stroke-width="4"/><circle cx="32" cy="32" r="25.2" fill="none" stroke="#D4A017" stroke-width="1.6"/><circle cx="32" cy="32" r="19.5" fill="#0F172A" stroke="#38BDF8" stroke-width="2.2"/><rect x="29.6" y="10.2" width="4.8" height="7.4" rx="1.2" fill="#F0C44D" stroke="#7F1D1D" stroke-width="0.9" transform="rotate(0 32 32)"/><rect x="29.6" y="10.2" width="4.8" height="7.4" rx="1.2" fill="#F0C44D" stroke="#7F1D1D" stroke-width="0.9" transform="rotate(36 32 32)"/><rect x="29.6" y="10.2" width="4.8" height="7.4" rx="1.2" fill="#F0C44D" stroke="#7F1D1D" stroke-width="0.9" transform="rotate(72 32 32)"/><rect x="29.6" y="10.2" width="4.8" height="7.4" rx="1.2" fill="#F0C44D" stroke="#7F1D1D" stroke-width="0.9" transform="rotate(108 32 32)"/><rect x="29.6" y="10.2" width="4.8" height="7.4" rx="1.2" fill="#F0C44D" stroke="#7F1D1D" stroke-width="0.9" transform="rotate(144 32 32)"/><rect x="29.6" y="10.2" width="4.8" height="7.4" rx="1.2" fill="#F0C44D" stroke="#7F1D1D" stroke-width="0.9" transform="rotate(180 32 32)"/><rect x="29.6" y="10.2" width="4.8" height="7.4" rx="1.2" fill="#F0C44D" stroke="#7F1D1D" stroke-width="0.9" transform="rotate(216 32 32)"/><rect x="29.6" y="10.2" width="4.8" height="7.4" rx="1.2" fill="#F0C44D" stroke="#7F1D1D" stroke-width="0.9" transform="rotate(252 32 32)"/><rect x="29.6" y="10.2" width="4.8" height="7.4" rx="1.2" fill="#F0C44D" stroke="#7F1D1D" stroke-width="0.9" transform="rotate(288 32 32)"/><rect x="29.6" y="10.2" width="4.8" height="7.4" rx="1.2" fill="#F0C44D" stroke="#7F1D1D" stroke-width="0.9" transform="rotate(324 32 32)"/><rect x="31.1" y="13.0" width="1.8" height="4.8" rx="0.6" fill="#38BDF8" transform="rotate(18 32 32)"/><rect x="31.1" y="13.0" width="1.8" height="4.8" rx="0.6" fill="#38BDF8" transform="rotate(54 32 32)"/><rect x="31.1" y="13.0" width="1.8" height="4.8" rx="0.6" fill="#38BDF8" transform="rotate(90 32 32)"/><rect x="31.1" y="13.0" width="1.8" height="4.8" rx="0.6" fill="#38BDF8" transform="rotate(126 32 32)"/><rect x="31.1" y="13.0" width="1.8" height="4.8" rx="0.6" fill="#38BDF8" transform="rotate(162 32 32)"/><rect x="31.1" y="13.0" width="1.8" height="4.8" rx="0.6" fill="#38BDF8" transform="rotate(198 32 32)"/><rect x="31.1" y="13.0" width="1.8" height="4.8" rx="0.6" fill="#38BDF8" transform="rotate(234 32 32)"/><rect x="31.1" y="13.0" width="1.8" height="4.8" rx="0.6" fill="#38BDF8" transform="rotate(270 32 32)"/><rect x="31.1" y="13.0" width="1.8" height="4.8" rx="0.6" fill="#38BDF8" transform="rotate(306 32 32)"/><rect x="31.1" y="13.0" width="1.8" height="4.8" rx="0.6" fill="#38BDF8" transform="rotate(342 32 32)"/><circle cx="32" cy="32" r="11.5" fill="#0EA5E9" fill-opacity="0.28" stroke="#00D8FF" stroke-width="2.4"/><polygon points="32,23.5 39.4,36.4 24.6,36.4" fill="#E0F7FF" stroke="#00D8FF" stroke-width="1.4" stroke-linejoin="round"/><circle cx="32" cy="32.2" r="3.4" fill="#FFFFFF"/></svg>
+      <span class="brand-name">Stark Pilot</span>
     </button>
     <nav class="nav" aria-label="主导航">
       <button class="nav-item" data-page="home" aria-current="page"><svg class="nav-icon" aria-hidden="true" focusable="false"><use href="#sp-home"/></svg><span>首页</span></button>
@@ -499,7 +503,7 @@
           <button class="rail-item set-nav-item" type="button" data-block="agents">Agent</button>
           <button class="rail-item set-nav-item" type="button" data-block="share">分享配置</button>
           <button class="rail-item set-nav-item" type="button" data-block="team">团队分享</button>
-          <button class="rail-item set-nav-item" type="button" data-block="look">节日装扮</button>
+          <button class="rail-item set-nav-item" type="button" data-block="look">外观与主题</button>
         </div>
         <div class="set-nav-group" role="group" aria-labelledby="set-nav-upkeep">
           <p class="set-nav-title" id="set-nav-upkeep">记录与维护</p>
@@ -647,20 +651,29 @@
           </form>
         </section>
 
-        <!-- ========== 常用：节日装扮（只换风景和小装饰） ========== -->
+        <!-- ========== 常用：外观与主题（钢铁侠深/浅 HUD + 原版像素风与节日装扮） ========== -->
         <section class="set-block" id="block-look" data-block="look" aria-labelledby="set-look-title">
           <div class="set-head">
             <div class="set-head-text">
-              <h2 id="set-look-title">节日装扮</h2>
-              <p class="set-lead">过节时给顶部风景、小宠物和标志换上应景的装饰，不影响其他功能。</p>
+              <h2 id="set-look-title">外观与主题</h2>
+              <p class="set-lead">自由切换钢铁侠暗夜 HUD、Stark Lab 亮色模式或原版像素外观，不影响任何技能和功能。</p>
             </div>
           </div>
-          <div id="festival-tabs" class="segmented" role="group" aria-label="节日装扮">
-            <button class="seg" type="button" data-festival-choice="auto">自动</button>
-            <button class="seg" type="button" data-festival-choice="christmas">圣诞</button>
-            <button class="seg" type="button" data-festival-choice="off">关闭</button>
+          <div id="theme-tabs" class="segmented" role="group" aria-label="界面主题">
+            <button class="seg" type="button" data-theme-choice="stark-dark">钢铁侠深色</button>
+            <button class="seg" type="button" data-theme-choice="stark-light">钢铁侠浅色</button>
+            <button class="seg" type="button" data-theme-choice="pixel">原版像素</button>
           </div>
-          <p id="festival-note" class="note-line" role="status"></p>
+          <p id="theme-note" class="note-line" role="status"></p>
+          <div class="festival-only-pixel">
+            <p class="set-lead">节日装扮（仅原版像素外观生效）：过节时给顶部风景、小宠物和标志换上应景的装饰。</p>
+            <div id="festival-tabs" class="segmented" role="group" aria-label="节日装扮">
+              <button class="seg" type="button" data-festival-choice="auto">自动</button>
+              <button class="seg" type="button" data-festival-choice="christmas">圣诞</button>
+              <button class="seg" type="button" data-festival-choice="off">关闭</button>
+            </div>
+            <p id="festival-note" class="note-line" role="status"></p>
+          </div>
           <p id="look-readonly" class="note-line" hidden>当前是只读模式，刷新后会恢复原来的选择。</p>
         </section>
 

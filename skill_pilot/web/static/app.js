@@ -2236,6 +2236,7 @@ function showPage(page, teamReady) {
   if (page !== 'team') stopGithubDigestPolling();
   homeVisible = page === 'home';
   globalThis.SPPixel?.page(page);
+  globalThis.SPStark?.page(page);
   rememberPlace();
   for (const section of document.querySelectorAll('.page-section')) {
     section.hidden = section.id !== 'page-' + page;
@@ -2370,15 +2371,42 @@ function renderSettings() {
   highlightSettingsBlock(state.settingsBlock);
 }
 
-/* 节日装扮（设置页）和小宠物开关（团队页）：选项随页面一起送来；点一下立刻生效，再存到本机。 */
-const look = {festival: document.documentElement.dataset.festivalChoice, pets: document.documentElement.dataset.pets};
+/* 界面主题、节日装扮（设置页）和小宠物开关（团队页）：选项随页面一起送来；点一下立刻生效，再存到本机。 */
+const look = {
+  theme: document.documentElement.dataset.theme || 'stark-dark',
+  festival: document.documentElement.dataset.festivalChoice,
+  pets: document.documentElement.dataset.pets,
+};
+const THEME_NOTES = {
+  'stark-dark': '暗红金战甲主色 + 方舟电光青蓝 HUD 指示灯，适合长时间专注操作。',
+  'stark-light': 'Stark 实验室钛银亮色面板 + 暗红金与电光蓝指示灯，白天强光下更清晰。',
+  pixel: '保留原版像素风景、海底居民小宠物与圣诞节日装扮。',
+};
 const FESTIVAL_NOTES = {
   auto: '圣诞装扮每年 12 月 18 日到 26 日自动换上，过后自动换回。',
   christmas: '一直保持圣诞装扮，直到改回「自动」或「关闭」。',
   off: '过节时也保持平常的样子。',
 };
 
+function syncThemeDom() {
+  document.documentElement.dataset.theme = look.theme;
+  const icon = $('favicon-link');
+  if (icon) {
+    const query = icon.getAttribute('href')?.split('?')[1] || '';
+    const base = look.theme === 'pixel' ? '/favicon.svg' : '/favicon-stark.svg';
+    icon.setAttribute('href', query ? `${base}?${query}` : base);
+  }
+  globalThis.SPStark?.theme(look.theme);
+}
+
 function renderLook() {
+  if ($('theme-tabs')) {
+    for (const button of $('theme-tabs').querySelectorAll('.seg')) {
+      button.setAttribute('aria-pressed', String(button.dataset.themeChoice === look.theme));
+    }
+    if ($('theme-note')) $('theme-note').textContent = THEME_NOTES[look.theme] || '';
+    glideSelection($('theme-tabs'));
+  }
   for (const button of $('festival-tabs').querySelectorAll('.seg')) {
     button.setAttribute('aria-pressed', String(button.dataset.festivalChoice === look.festival));
   }
@@ -2394,7 +2422,12 @@ function renderPets() {
 async function pickLook(name, value) {
   const before = look[name];
   if (value === before) return;
-  const show = choice => { look[name] = choice; globalThis.SPPixel?.[name](choice); (name === 'pets' ? renderPets : renderLook)(); };
+  const show = choice => {
+    look[name] = choice;
+    if (name === 'theme') syncThemeDom();
+    else globalThis.SPPixel?.[name](choice);
+    (name === 'pets' ? renderPets : renderLook)();
+  };
   show(value);
   if (state.table?.write_allowed === false) return;
   try {
@@ -2405,11 +2438,16 @@ async function pickLook(name, value) {
   }
 }
 
+$('theme-tabs')?.addEventListener('click', event => {
+  const button = event.target.closest('.seg');
+  if (button) pickLook('theme', button.dataset.themeChoice);
+});
 $('festival-tabs').addEventListener('click', event => {
   const button = event.target.closest('.seg');
   if (button) pickLook('festival', button.dataset.festivalChoice);
 });
 $('pets-switch').addEventListener('click', () => pickLook('pets', look.pets === 'on' ? 'off' : 'on'));
+syncThemeDom();
 renderPets();
 
 $('settings-nav').addEventListener('click', event => {

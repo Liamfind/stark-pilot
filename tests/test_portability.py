@@ -15,7 +15,7 @@ import urllib.request
 from pathlib import Path
 from unittest.mock import patch
 
-from skill_pilot import store
+from skill_pilot import brand, store
 from skill_pilot.environment import tool_environment
 from skill_pilot.sources import lark
 from tests import set_up_home
@@ -96,8 +96,8 @@ class PortableInstallerTests(unittest.TestCase):
         self.env = {'HOME': str(self.home), 'TMPDIR': tempfile.gettempdir(),
                     'PATH': str(self.tools) + ':/usr/bin:/bin',
                     'PYTHONDONTWRITEBYTECODE': '1'}
-        self.cli = self.home / '.local/bin/skill-pilot'
-        self.app = self.home / 'Applications/Skill Pilot.app'
+        self.cli = self.home / '.local/bin' / brand.CLI_NAME
+        self.app = self.home / 'Applications' / brand.APP_BUNDLE_NAME
         self.pid = None
         self.addCleanup(self.stop)
 
@@ -126,10 +126,10 @@ class PortableInstallerTests(unittest.TestCase):
         result = self.install()
         self.assertEqual(result.returncode, 0, result.stderr)
         info = plistlib.loads((self.app / 'Contents/Info.plist').read_bytes())
-        self.assertEqual(info['CFBundleExecutable'], 'SkillPilot')
-        self.assertEqual((self.app / 'Contents/Resources/SkillPilot.icns').read_bytes(),
-                         (self.code / 'assets/SkillPilot.icns').read_bytes())
-        self.assertTrue(os.access(self.app / 'Contents/MacOS/SkillPilot', os.X_OK))
+        self.assertEqual(info['CFBundleExecutable'], brand.EXECUTABLE_NAME)
+        self.assertEqual((self.app / 'Contents/Resources' / f'{brand.ICON_NAME}.icns').read_bytes(),
+                         (self.code / 'assets' / f'{brand.ICON_NAME}.icns').read_bytes())
+        self.assertTrue(os.access(self.app / 'Contents/MacOS' / brand.EXECUTABLE_NAME, os.X_OK))
         self.assertEqual(self.command('scan', '--json')['home'], str(self.home))
         destination = self.root / 'Moved Installation/Skill Pilot'
         destination.parent.mkdir()
@@ -156,7 +156,7 @@ class PortableInstallerTests(unittest.TestCase):
             '    raise RuntimeError("launcher-diagnostic /outside/private file")\n')
         log = self.home / '.skill-pilot/logs/errors.jsonl'
         for count, extra in enumerate(({}, {'BROWSER': '/usr/bin/true'}), 1):
-            subprocess.run([str(self.app / 'Contents/MacOS/SkillPilot')], env={**self.env, **extra},
+            subprocess.run([str(self.app / 'Contents/MacOS' / brand.EXECUTABLE_NAME)], env={**self.env, **extra},
                            capture_output=True, check=True, timeout=5)
             deadline = time.monotonic() + 5
             while time.monotonic() < deadline:
@@ -184,7 +184,7 @@ class PortableInstallerTests(unittest.TestCase):
         self.command('migrate', '--apply', '--plan-id', plan['plan_id'], '--json')
         url_file = self.root / 'opened-url'
         browser = executable(self.root / 'browser', 'printf \'%s\' "$1" > ' + shlex.quote(str(url_file)))
-        subprocess.run([str(self.app / 'Contents/MacOS/SkillPilot')], cwd=self.root,
+        subprocess.run([str(self.app / 'Contents/MacOS' / brand.EXECUTABLE_NAME)], cwd=self.root,
                        env={**self.env, 'PATH': '/usr/bin:/bin', 'BROWSER': str(browser) + ' %s'},
                        check=True, capture_output=True, timeout=5)
         deadline = time.monotonic() + 10

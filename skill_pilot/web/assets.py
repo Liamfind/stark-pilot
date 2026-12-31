@@ -17,8 +17,11 @@ STATIC_TYPES = {
     '/pixel.js': ('pixel.js', 'text/javascript'),
     '/pixel.css': ('pixel.css', 'text/css'),
     '/pixel-digits.ttf': ('pixel-digits.ttf', 'font/ttf'),
+    '/stark.js': ('stark.js', 'text/javascript'),
+    '/stark.css': ('stark.css', 'text/css'),
     '/app.css': ('app.css', 'text/css'),
     '/favicon.svg': ('favicon.svg', 'image/svg+xml'),
+    '/favicon-stark.svg': ('favicon-stark.svg', 'image/svg+xml'),
     '/vendor/gsap.min.js': ('vendor/gsap.min.js', 'text/javascript'),
 }
 DEMO_CACHE_CONTROL = 'private, no-cache'

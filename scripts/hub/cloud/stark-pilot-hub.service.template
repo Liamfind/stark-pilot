@@ -1,0 +1,25 @@
+# 复制到 /etc/systemd/system/stark-pilot-hub.service 并替换占位路径与运行账号
+# 注意：绝不添加 --open，公网部署必须使用成员口令模式，且仅监听 127.0.0.1
+
+[Unit]
+Description=Stark Pilot Team Hub
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=starkhub
+Group=starkhub
+WorkingDirectory=/opt/stark-pilot
+Environment=PYTHONDONTWRITEBYTECODE=1
+EnvironmentFile=-/etc/stark-pilot/hub.env
+ExecStart=/usr/bin/env python3 -B -m skill_pilot hub serve --data /srv/stark-pilot-hub-data --host 127.0.0.1 --port 8765
+Restart=always
+RestartSec=5
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ReadWritePaths=/srv/stark-pilot-hub-data
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,384 @@
+/* Stark Pilot · Iron Man / J.A.R.V.I.S. HUD 主题覆盖层
+   叠在 app.css 与 pixel.css 之上，仅在 html[data-theme^="stark-"] 下生效；
+   原版像素风（html[data-theme="pixel"]）保持零改动、随时可切回。 */
+
+/* 品牌徽标切换：Stark 主题显示方舟反应堆，原版像素显示火箭 */
+.brand-mark-stark { display: none; width: 32px; height: 32px; flex: none; }
+html[data-theme^="stark-"] .brand-mark-pixel { display: none; }
+html[data-theme^="stark-"] .brand-mark-stark { display: block; }
+
+/* Stark 背景画布默认仅在 Stark 主题显示 */
+.stark-scene { display: none; position: absolute; z-index: 0; top: 0; left: 0; width: 100%; height: 420px; overflow: hidden; pointer-events: none; }
+.stark-scene canvas { display: block; width: 100%; height: 100%; }
+html[data-theme^="stark-"] .stark-scene { display: block; }
+html[data-theme^="stark-"] :is(.pixel-scene, #team-pets, #pet-walls, .pets-toggle) { display: none !important; }
+html[data-theme^="stark-"] #brand-home::before { display: none !important; }
+
+/* ---------- Stark Dark（默认 · Mark 战甲暗夜 HUD） ---------- */
+
+html[data-theme="stark-dark"] {
+  color-scheme: dark;
+
+  --ground: #0B0E14;
+  --panel: #121722;
+  --panel-soft: #171E2C;
+  --panel-deep: #1E2738;
+  --line: rgba(212, 160, 23, 0.22);
+  --line-strong: #3E4C63;
+  --ink: #F1F5F9;
+  --ink-2: #CBD5E1;
+  --muted: #94A3B8;
+  --shell: #991B1B;
+  --shell-2: #B91C1C;
+  --shell-ink: #FFFDF8;
+  --shell-ink-2: #FDE68A;
+
+  --stark-gold: #D4A017;
+  --stark-gold-bright: #F0C44D;
+  --stark-gold-soft: rgba(212, 160, 23, 0.14);
+  --stark-arc: #00D8FF;
+  --stark-arc-soft: rgba(0, 216, 255, 0.16);
+  --stark-crimson: #991B1B;
+  --stark-border: rgba(212, 160, 23, 0.34);
+  --stark-hover-bg: #243046;
+  --stark-row-line: rgba(148, 163, 184, 0.14);
+  --stark-group-bg: #1A2232;
+  --stark-dot: #64748B;
+  --stark-dot-n1: #38BDF8;
+  --stark-dot-idle: #334155;
+
+  --pending: #F59E0B;
+  --pending-bg: #2E210A;  --pending-ink: #FBBF24;
+  --warn-bg: #2E210A;     --warn-ink: #FBBF24;
+  --ok-bg: #0D2B22;       --ok-ink: #4ADE80;
+  --danger-bg: #321216;   --danger-ink: #F87171;
+  --info-bg: #0D2234;     --info-ink: #38BDF8;
+  --info-line: rgba(56, 189, 248, 0.35);
+  --info-hover: #13324D;
+
+  --focus: #38BDF8;
+  --shadow-1: 0 8px 28px rgba(0, 0, 0, 0.42);
+  --shadow-2: 0 18px 48px rgba(0, 0, 0, 0.62);
+}
+
+/* ---------- Stark Light（Stark Lab 钛银亮色模式） ---------- */
+
+html[data-theme="stark-light"] {
+  color-scheme: light;
+
+  --ground: #F1F3F7;
+  --panel: #FFFFFF;
+  --panel-soft: #F7F8FB;
+  --panel-deep: #E5E9F0;
+  --line: rgba(176, 131, 18, 0.24);
+  --line-strong: #94A3B8;
+  --ink: #141923;
+  --ink-2: #3B4556;
+  --muted: #5C677A;
+  --shell: #A61B1B;
+  --shell-2: #C81E1E;
+  --shell-ink: #FFFFFF;
+  --shell-ink-2: #FDE68A;
+
+  --stark-gold: #B08312;
+  --stark-gold-bright: #C99614;
+  --stark-gold-soft: rgba(176, 131, 18, 0.12);
+  --stark-arc: #0284C7;
+  --stark-arc-soft: rgba(2, 132, 199, 0.14);
+  --stark-crimson: #A61B1B;
+  --stark-border: rgba(176, 131, 18, 0.36);
+  --stark-hover-bg: #DCE3EE;
+  --stark-row-line: rgba(20, 25, 35, 0.08);
+  --stark-group-bg: #ECEFF5;
+  --stark-dot: #64748B;
+  --stark-dot-n1: #0284C7;
+  --stark-dot-idle: #CBD5E1;
+
+  --pending: #D97706;
+  --pending-bg: #FEF3C7;  --pending-ink: #92400E;
+  --warn-bg: #FEF3C7;     --warn-ink: #92400E;
+  --ok-bg: #DCFCE7;       --ok-ink: #166534;
+  --danger-bg: #FEE2E2;   --danger-ink: #B91C1C;
+  --info-bg: #E0F2FE;     --info-ink: #0369A1;
+  --info-line: #BAE6FD;
+  --info-hover: #BAE6FD;
+
+  --focus: #0284C7;
+  --shadow-1: 0 4px 16px rgba(15, 23, 42, 0.06);
+  --shadow-2: 0 14px 40px rgba(15, 23, 42, 0.12);
+}
+
+/* ---------- 工业 45° 斜切角、字体与基础控件 ---------- */
+
+html[data-theme^="stark-"] {
+  --font-digits: var(--font-mono);
+  --notch: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
+  --nick: polygon(5px 0, 100% 0, 100% calc(100% - 5px), calc(100% - 5px) 100%, 0 100%, 0 5px);
+}
+
+html[data-theme^="stark-"] body {
+  background-color: var(--ground);
+  color: var(--ink);
+}
+
+html[data-theme^="stark-"] :focus-visible {
+  outline: 2px solid var(--focus) !important;
+  outline-offset: -2px !important;
+}
+
+html[data-theme^="stark-"] :is(
+  .topbar-row, .skills-main, .rail-list, .rail-note, .install-box, .set-block, .first-run,
+  .home-panel, .home-map-wrap, .home-agent, .home-guide-card, .store-card, .deliverable-card,
+  .doc-card, .store-pack-strip, .table-wrap, .tools-list, .banner
+) {
+  box-shadow: inset 0 0 0 1px var(--stark-border);
+}
+
+html[data-theme^="stark-"] :is(.action-bar, .program-popup, .jobs-panel, .side-panel, .dialog) {
+  box-shadow: inset 0 0 0 1px var(--stark-gold), 0 0 0 1px var(--stark-arc-soft);
+}
+
+html[data-theme^="stark-"] .dialog::backdrop {
+  background: rgba(5, 8, 15, 0.68);
+}
+
+/* 顶栏与品牌字标 */
+html[data-theme^="stark-"] .topbar-row {
+  background: var(--panel);
+  box-shadow: inset 0 0 0 1px var(--stark-border), inset 0 -2px 0 var(--stark-crimson);
+}
+
+html[data-theme^="stark-"] .brand-name {
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  font-weight: 800;
+}
+
+html[data-theme^="stark-"] .nav > .selection-plate,
+html[data-theme^="stark-"] .nav:not(:has(.selection-plate)) .nav-item[aria-current="page"] {
+  background: linear-gradient(135deg, var(--shell), var(--shell-2));
+  box-shadow: inset 0 0 0 1px var(--stark-gold);
+}
+
+html[data-theme^="stark-"] .btn:not(.btn-primary, .btn-quiet, .btn-update, .btn-danger-ink, .btn-danger-solid):hover:not(:disabled),
+html[data-theme^="stark-"] .jobs-toggle:hover {
+  background: var(--stark-hover-bg);
+}
+
+html[data-theme^="stark-"] .btn-primary,
+html[data-theme^="stark-"] .home-cta {
+  background: linear-gradient(135deg, var(--shell), var(--shell-2));
+  color: var(--shell-ink);
+  box-shadow: inset 0 0 0 1px var(--stark-gold) !important;
+}
+
+html[data-theme^="stark-"] .btn-primary:hover:not(:disabled),
+html[data-theme^="stark-"] .home-cta:hover {
+  background: var(--shell-2);
+  box-shadow: inset 0 0 0 1px var(--stark-gold-bright) !important;
+}
+
+html[data-theme^="stark-"] .input {
+  background: var(--panel-soft);
+  color: var(--ink);
+  box-shadow: inset 0 0 0 1px var(--line-strong);
+}
+
+html[data-theme^="stark-"] .input:focus {
+  box-shadow: inset 0 0 0 1.5px var(--stark-arc);
+}
+
+/* 开关与复选框：激活态呈现方舟电光青蓝 */
+html[data-theme^="stark-"] .switch {
+  background: var(--line-strong);
+}
+
+html[data-theme^="stark-"] .switch[aria-checked="true"] {
+  background: var(--stark-arc);
+  box-shadow: inset 0 0 0 1px var(--stark-gold-soft);
+}
+
+html[data-theme^="stark-"] .switch::after {
+  background: var(--panel);
+}
+
+html[data-theme^="stark-"] input[type="checkbox"] {
+  background: var(--panel-soft);
+  box-shadow: inset 0 0 0 1.5px var(--line-strong);
+}
+
+html[data-theme^="stark-"] input[type="checkbox"]:checked {
+  box-shadow: inset 0 0 0 1px var(--stark-gold);
+  background: var(--shell) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath fill='none' stroke='%23FFFDF8' stroke-width='2' stroke-linecap='square' d='M2 6.2 4.8 9 10 3'/%3E%3C/svg%3E") center / 12px no-repeat;
+}
+
+html[data-theme^="stark-"] input[type="checkbox"]:indeterminate {
+  box-shadow: inset 0 0 0 1px var(--stark-gold);
+  background: linear-gradient(var(--shell-ink), var(--shell-ink)) center / 8px 2px no-repeat var(--shell);
+}
+
+/* ---------- Agent 几何能量核徽章（替代像素小人） ---------- */
+
+html[data-theme^="stark-"] :is(.rail-name, .who-name, .install-target, .assign-to-agents .check-hit, .plugin-also) .swatch[data-agent] {
+  width: 14px;
+  height: 14px;
+  background: var(--agent, var(--stark-arc));
+  box-shadow: inset 0 0 0 2px var(--panel), 0 0 0 1.5px var(--agent, var(--stark-arc));
+  clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+  image-rendering: auto;
+  animation: none !important;
+}
+
+html[data-theme^="stark-"] .rail-item .load {
+  padding-left: 24px;
+}
+
+/* ---------- 首页 HUD 布局覆写 ---------- */
+
+html[data-theme^="stark-"] .home-big-n {
+  font-family: var(--font-mono);
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  color: var(--ink);
+  text-shadow: 0 0 24px var(--stark-arc-soft);
+}
+
+html[data-theme^="stark-"] .home-who b {
+  color: var(--stark-gold-bright);
+}
+
+html[data-theme="stark-light"] .home-who b {
+  color: var(--shell);
+}
+
+html[data-theme^="stark-"] .home-agent {
+  position: relative;
+  background: var(--panel);
+  transition: background-color var(--motion-quick) var(--ease), box-shadow var(--motion-quick) var(--ease);
+}
+
+html[data-theme^="stark-"] .home-agent:hover {
+  background: var(--panel-soft);
+  box-shadow: inset 0 0 0 1px var(--stark-arc);
+}
+
+html[data-theme^="stark-"] .home-agent:nth-child(-n+3) {
+  padding: 18px 18px 18px 24px;
+}
+
+html[data-theme^="stark-"] .home-agent::before {
+  inset: 0 auto 0 0;
+  width: 5px;
+  background: linear-gradient(180deg, var(--agent, var(--stark-arc)), var(--stark-gold));
+  image-rendering: auto;
+}
+
+html[data-theme^="stark-"] .home-agent::after {
+  display: none;
+  animation: none !important;
+}
+
+html[data-theme^="stark-"] .home-agent-name .swatch {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  background: var(--agent, var(--stark-arc));
+  clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+}
+
+html[data-theme^="stark-"] .home-agent:nth-child(n+4) {
+  padding: 6px 16px 6px 20px;
+  clip-path: none;
+}
+
+html[data-theme^="stark-"] .home-agent:nth-child(4) {
+  clip-path: polygon(10px 0, 100% 0, 100% 100%, 0 100%, 0 10px);
+}
+
+html[data-theme^="stark-"] .home-agent:nth-child(n+5):last-child {
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%);
+}
+
+html[data-theme^="stark-"] .home-agent:nth-child(4):last-child {
+  clip-path: var(--notch);
+}
+
+html[data-theme^="stark-"] .home-agent:nth-child(n+4)::before {
+  display: block;
+  width: 4px;
+}
+
+html[data-theme^="stark-"] .home-agent-n {
+  font-family: var(--font-mono);
+  font-weight: 700;
+}
+
+html[data-theme^="stark-"] .home-bar {
+  mask: repeating-linear-gradient(90deg, #000 0 10px, transparent 10px 12px);
+}
+
+html[data-theme^="stark-"] .home-dot {
+  background: var(--stark-dot);
+}
+
+html[data-theme^="stark-"] .home-dot.n1 {
+  background: var(--stark-dot-n1);
+}
+
+html[data-theme^="stark-"] .home-dot.idle {
+  background: transparent;
+  box-shadow: inset 0 0 0 1.5px var(--stark-dot-idle);
+}
+
+html[data-theme^="stark-"] .home-tip {
+  background: var(--panel-deep);
+  color: var(--ink);
+  box-shadow: inset 0 0 0 1px var(--stark-arc);
+}
+
+html[data-theme^="stark-"] .home-tip span {
+  color: var(--muted);
+}
+
+/* ---------- 技能页、列表与标签 ---------- */
+
+html[data-theme^="stark-"] .skills-split > .agent-head {
+  padding: 12px 16px 20px 16px;
+  min-height: auto;
+}
+
+html[data-theme^="stark-"] .list-group-head {
+  background: var(--stark-group-bg);
+  color: var(--ink-2);
+  border-bottom: 1px solid var(--stark-row-line);
+}
+
+html[data-theme^="stark-"] .skill-row {
+  border-color: var(--stark-row-line);
+}
+
+html[data-theme^="stark-"] .skill-row:hover {
+  background: var(--panel-soft);
+}
+
+html[data-theme^="stark-"] .segmented > .selection-plate,
+html[data-theme^="stark-"] .segmented:not(:has(.selection-plate)) .seg[aria-pressed="true"] {
+  background: linear-gradient(135deg, var(--shell), var(--shell-2));
+  box-shadow: inset 0 0 0 1px var(--stark-gold);
+}
+
+html[data-theme^="stark-"] .tag-ok { background: var(--ok-bg); color: var(--ok-ink); }
+html[data-theme^="stark-"] .tag-warn { background: var(--warn-bg); color: var(--warn-ink); }
+html[data-theme^="stark-"] .tag-danger { background: var(--danger-bg); color: var(--danger-ink); }
+
+/* 设置页：非像素模式下折叠/弱化像素专属的节日装扮 */
+html[data-theme^="stark-"] .festival-only-pixel {
+  opacity: 0.58;
+}
+
+/* 兼容窄屏微调 */
+@media (max-width: 1279px) {
+  html[data-theme^="stark-"] .home-agent:nth-child(-n+3) {
+    padding: 14px 14px 14px 20px;
+  }
+}
