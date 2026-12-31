@@ -9,11 +9,17 @@ import unittest
 from pathlib import Path
 
 from skill_pilot import brand, self_update, store
+from skill_pilot.web import server as web_server
 
 ROOT = Path(__file__).resolve().parents[1]
 
 
 class BrandConfigurationTests(unittest.TestCase):
+    def test_dashboard_singleton_lock_does_not_collide_with_upstream_skill_pilot(self):
+        lock_name = web_server.lock_path().name
+        self.assertTrue(lock_name.startswith('stark-pilot-'), lock_name)
+        self.assertFalse(lock_name.startswith('skill-pilot-'), lock_name)
+
     def test_update_source_points_to_stark_pilot_fork(self):
         self.assertEqual(brand.APP_NAME, 'Stark Pilot')
         self.assertEqual(brand.CLI_NAME, 'stark-pilot')

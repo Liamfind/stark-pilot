@@ -26,7 +26,7 @@ from pathlib import Path
 
 from ..scan import scan
 from ..store import apply, backups, guard, preview, restore, target_home
-from .. import blob_transport, diagnostics, feedback, operations, updates, cleanup, labels, tags, sharing, team, self_update, extra_sources, look, github_digest, normalization, profiles, projects
+from .. import blob_transport, brand, diagnostics, feedback, operations, updates, cleanup, labels, tags, sharing, team, self_update, extra_sources, look, github_digest, normalization, profiles, projects
 from .. import agents as agent_management, agent_discovery, skill_health, version as app_version
 from ..sources import github
 from ..environment import tool_environment
@@ -3339,7 +3339,7 @@ def compare_files(left, right):
 
 def lock_path():
     identity = hashlib.sha256(str(target_home()).encode()).hexdigest()[:16]
-    return Path(tempfile.gettempdir()) / f"skill-pilot-{user_id()}-{identity}.lock"
+    return Path(tempfile.gettempdir()) / f"{brand.CLI_NAME}-{user_id()}-{identity}.lock"
 
 
 def open_existing(lock):
