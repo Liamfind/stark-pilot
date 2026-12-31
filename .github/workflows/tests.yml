@@ -45,4 +45,6 @@ jobs:
       - name: Test
         run: python -m unittest discover -v
       - name: Check browser script
-        run: node --check skill_pilot/web/static/app.js
+        run: |
+          node --check skill_pilot/web/static/app.js
+          node --check skill_pilot/web/static/stark.js
