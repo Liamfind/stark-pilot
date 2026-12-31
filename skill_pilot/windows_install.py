@@ -3,10 +3,11 @@ import os
 from pathlib import Path
 import shutil
 
+from . import brand
+
 
 def entries(home):
-    return [Path(home) / '.local/bin/skill-pilot.cmd',
-            Path(home) / 'AppData/Roaming/Microsoft/Windows/Start Menu/Programs/Skill Pilot.lnk']
+    return brand.windows_entries(home)
 
 
 def create_shortcut(shortcut, executable, arguments, directory):
@@ -41,7 +42,7 @@ def create_shortcut(shortcut, executable, arguments, directory):
         clsid = guid('00021401-0000-0000-c000-000000000046')
         shell_iid = guid('000214f9-0000-0000-c000-000000000046')
         checked(ole.CoCreateInstance(c.byref(clsid), None, 1, c.byref(shell_iid), c.byref(shell)))
-        for slot, value in ((20, executable), (11, arguments), (9, directory), (7, 'Skill Pilot')):
+        for slot, value in ((20, executable), (11, arguments), (9, directory), (7, brand.APP_NAME)):
             call(shell, slot, (c.c_wchar_p,), (str(value),))
         persist_iid = guid('0000010b-0000-0000-c000-000000000046')
         call(shell, 0, (c.POINTER(GUID), c.POINTER(c.c_void_p)), (c.byref(persist_iid), c.byref(persist)))
@@ -69,10 +70,11 @@ def install(project, home):
     pythonw = python.with_name('pythonw.exe')
     if not python.is_file() or not pythonw.is_file():
         raise ValueError('找不到 Python 的 Windows 启动入口。')
-    if cli.exists() and 'SkillPilot Windows launcher' not in cli.read_text(encoding='utf-8-sig'):
+    marker = f'{brand.EXECUTABLE_NAME} Windows launcher'
+    if cli.exists() and marker not in cli.read_text(encoding='utf-8-sig'):
         raise ValueError('命令入口已被其他程序使用，原入口保持不变。')
     search_path = os.pathsep.join(dict.fromkeys([str(home / '.local/bin'), str(python.parent), str(Path(git).parent)]))
-    command = ('@echo off\nrem SkillPilot Windows launcher\nchcp 65001 >nul\nset PYTHONUTF8=1\n'
+    command = (f'@echo off\nrem {marker}\nchcp 65001 >nul\nset PYTHONUTF8=1\n'
                f'set "PATH={search_path};%PATH%"\n'
                f'pushd "{project}"\n"{python}" -X utf8 -B -m skill_pilot %*\n'
                'set result=%errorlevel%\npopd\nexit /b %result%\n')

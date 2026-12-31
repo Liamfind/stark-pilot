@@ -36,7 +36,7 @@ class HealthPrivacyTests(HealthHubFixture, unittest.TestCase):
         (root / 'registry.json').write_text(json.dumps({'skills': {
             'weekly': {'source': origin}, 'PRIVATE_UNLISTED_SKILL': {'source': {'source': '自制'}}}}),
             encoding='utf-8')
-        (root / 'team.json').write_text(json.dumps(self.config), encoding='utf-8')
+        (root / 'team-stark.json').write_text(json.dumps(self.config), encoding='utf-8')
         return root
 
     def test_canaries_are_absent_from_network_and_both_state_files(self):
@@ -200,7 +200,7 @@ class HealthPrivacyTests(HealthHubFixture, unittest.TestCase):
         (seed / 'SKILL.md').write_bytes(b'---\nname: fixture\ndescription: fixture\n---\n')
         plan = store.preview(self.home, ['codex'])
         store.apply(plan['plan_id'], home=self.home, agent_ids=['codex'])
-        (root / 'team.json').write_text(json.dumps(self.config), encoding='utf-8')
+        (root / 'team-stark.json').write_text(json.dumps(self.config), encoding='utf-8')
         config = {**self.config, 'key': self.author['token']}
         rows = [
             {'path': 'SKILL.md', 'content': base64.b64encode(
@@ -259,7 +259,7 @@ class HealthPrivacyTests(HealthHubFixture, unittest.TestCase):
                 (path / 'SKILL.md').write_bytes(b'local drift' if folder == 'store' and name in
                                                 {names[0], names[-1]} else b'a')
         (root / 'registry.json').write_text(json.dumps({'skills': skills}), encoding='utf-8')
-        (root / 'team.json').write_text(json.dumps(self.config), encoding='utf-8')
+        (root / 'team-stark.json').write_text(json.dumps(self.config), encoding='utf-8')
         # Each day has its own reply, so all 14 buckets count for each card.
         rows = []
         for day in range(14):

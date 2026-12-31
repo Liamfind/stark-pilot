@@ -208,7 +208,7 @@ vm.runInNewContext(fs.readFileSync('skill_pilot/web/static/diagnostics.js', 'utf
     def test_environment_uses_counts_and_known_agent_types_only(self):
         (self.private / 'registry.json').write_text(json.dumps({'skills': {'private-skill': {}}}))
         (self.private / 'agents.json').write_text(json.dumps({'onboarded': ['codex', 'private-person']}))
-        (self.private / 'team.json').write_text(json.dumps({'url': 'https://private.example', 'key': 'secret'}))
+        (self.private / 'team-stark.json').write_text(json.dumps({'url': 'https://private.example', 'key': 'secret'}))
         with patch('skill_pilot.diagnostics.shutil.which', return_value=None), patch('skill_pilot.diagnostics.subprocess.run', side_effect=OSError):
             result = diagnostics.environment(self.home)
         self.assertEqual(result['skill_count'], 1)

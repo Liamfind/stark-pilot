@@ -27,7 +27,7 @@ from http.client import HTTPException
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
-from . import feedback, sharing, skill_health, tags
+from . import brand, feedback, sharing, skill_health, tags
 from .scan import metadata
 
 MAX_BODY = 20 * 1024 * 1024
@@ -2286,7 +2286,7 @@ class HubStore:
         return {self._suggestion_path(identity): None for _, identity in sorted(finished)[:excess]}
 
     def _check_suggestion_secrets(self, author, files):
-        secret_names = (*SECRET_NAMES, 'team.json', 'settings.json')
+        secret_names = (*SECRET_NAMES, *brand.TEAM_SECRET_NAMES, 'settings.json')
         for relative, entry in files.items():
             name = Path(relative).name.lower()
             if any(fnmatch.fnmatch(name, pattern) for pattern in secret_names):

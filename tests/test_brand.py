@@ -8,7 +8,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from skill_pilot import brand, self_update, store
+from skill_pilot import brand, diagnostics, self_update, store, team, windows_install
 from skill_pilot.web import server as web_server
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -19,6 +19,34 @@ class BrandConfigurationTests(unittest.TestCase):
         lock_name = web_server.lock_path().name
         self.assertTrue(lock_name.startswith('stark-pilot-'), lock_name)
         self.assertFalse(lock_name.startswith('skill-pilot-'), lock_name)
+
+    def test_windows_entries_and_ui_copy_use_stark_pilot_brand(self):
+        entries = windows_install.entries(Path('/tmp/example-home'))
+        self.assertEqual(entries[0].name, 'stark-pilot.cmd')
+        self.assertEqual(entries[1].name, 'Stark Pilot.lnk')
+        html = (ROOT / 'skill_pilot/web/static/index.html').read_text(encoding='utf-8')
+        self.assertNotIn('Skill Pilot', html)
+
+    def test_team_config_is_isolated_from_upstream_team_json_and_both_are_redacted(self):
+        with tempfile.TemporaryDirectory(prefix='stark team isolate ') as folder:
+            home = Path(folder).resolve()
+            private = home / '.skill-pilot'
+            private.mkdir()
+            (private / 'team.json').write_text(
+                '{"url":"https://company-hub.example","key":"company_token_123"}', encoding='utf-8')
+            # Stark Pilot does not inherit upstream Skill Pilot's company hub config
+            self.assertEqual(team.settings(home), {})
+
+            (private / brand.TEAM_CONFIG_NAME).write_text(
+                '{"url":"https://stark-hub.example","key":"stark_token_456"}', encoding='utf-8')
+            self.assertEqual(team.settings(home), {'url': 'https://stark-hub.example', 'key': 'stark_token_456'})
+            # Upstream company team.json remains untouched
+            self.assertIn('company_token_123', (private / 'team.json').read_text(encoding='utf-8'))
+
+            sanitizer = diagnostics._Sanitizer(home)
+            cleaned = sanitizer.clean('leaked company_token_123 and stark_token_456')
+            self.assertNotIn('company_token_123', cleaned)
+            self.assertNotIn('stark_token_456', cleaned)
 
     def test_update_source_points_to_stark_pilot_fork(self):
         self.assertEqual(brand.APP_NAME, 'Stark Pilot')

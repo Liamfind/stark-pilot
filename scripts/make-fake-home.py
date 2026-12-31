@@ -35,7 +35,7 @@ def make_fake_home(source, destination):
     copied, dependencies = set(), []
     def copy(relative):
         src, dst = source / relative, destination / relative
-        if relative in {'.skill-pilot/settings.json', '.skill-pilot/tags.json', '.skill-pilot/team.json'} or Path(relative).parent == Path('.skill-pilot') and Path(relative).name.startswith('usage.sqlite'):
+        if relative in {'.skill-pilot/settings.json', '.skill-pilot/tags.json', '.skill-pilot/team.json', '.skill-pilot/team-stark.json'} or Path(relative).parent == Path('.skill-pilot') and Path(relative).name.startswith('usage.sqlite'):
             copied.add(relative)
             return
         if relative in copied or dst.exists() or dst.is_symlink():
@@ -50,7 +50,7 @@ def make_fake_home(source, destination):
             guard(dst, destination).symlink_to(readlink(src), target_is_directory=src.is_dir())
         elif src.is_dir():
             shutil.copytree(src, guard(dst, destination), symlinks=True,
-                            ignore=(lambda directory, names: [n for n in names if n in {"backups", "settings.json", "tags.json", "team.json"} or n.startswith('usage.sqlite')]
+                            ignore=(lambda directory, names: [n for n in names if n in {"backups", "settings.json", "tags.json", "team.json", "team-stark.json"} or n.startswith('usage.sqlite')]
                                     if Path(directory) == source / ".skill-pilot" else []))
         else:
             shutil.copy2(src, guard(dst, destination))

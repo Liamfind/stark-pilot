@@ -869,7 +869,7 @@ class JobTests(unittest.TestCase):
         self.assertTrue(self.ok('/api/jobs')['blocked'])
 
     def test_error_results_hide_temporary_paths_and_session_or_team_secrets(self):
-        (self.home / '.skill-pilot/team.json').write_text(json.dumps({
+        (self.home / '.skill-pilot/team-stark.json').write_text(json.dumps({
             'url': 'http://127.0.0.1:1', 'key': 'AcmeTeamSecret'}))
         message = '文件 "' + str(self.root / 'private download/file') + '" 发生变化，' + self.server.token + ' AcmeTeamSecret'
         with patch.object(self.server, 'execute_job', side_effect=ValueError(message)):

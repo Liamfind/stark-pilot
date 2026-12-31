@@ -20,7 +20,7 @@ from pathlib import Path
 from contextlib import contextmanager
 from .platform_support import fcntl
 
-from . import version as app_version
+from . import brand, version as app_version
 from .redaction import _hide_paths_outside_home, hide_credentials
 from .store import PROJECT, guard, target_home, write_allowed
 
@@ -124,7 +124,7 @@ class _Sanitizer:
                     secrets_in(item, name)
             elif isinstance(value, str) and value and _SECRET_KEY_RE.search(key):
                 hidden.add(value)
-        for name in ('settings.json', 'team.json'):
+        for name in ('settings.json', *brand.TEAM_SECRET_NAMES):
             secrets_in(read_json(private / name))
         hosts = set()
         for value in list(hidden):
@@ -382,7 +382,7 @@ def environment(home, project=PROJECT, *, runtime_only=False, prefer_running=Fal
     known = {p['id']: p['name'] for p in PROFILES + ADDITIONAL_PROFILES}
     registry = read_json(home / '.skill-pilot/registry.json').get('skills', {})
     registry = registry if isinstance(registry, dict) else {}
-    team = read_json(home / '.skill-pilot/team.json')
+    team = read_json(home / '.skill-pilot' / brand.TEAM_CONFIG_NAME)
     return {**runtime,
             'modified': modified, 'tools': tools, 'agent_count': len(agents),
             'agent_types': sorted({known.get(a, '自定义 Agent') for a in agents}),

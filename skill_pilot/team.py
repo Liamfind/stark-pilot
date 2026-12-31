@@ -22,7 +22,7 @@ from http.client import HTTPException
 from pathlib import Path, PurePosixPath
 
 from . import projects
-from . import blob_cache, blob_transport, cleanup, diagnostics, feedback, labels, normalization, operations, profiles, relations, sharing, skill_health as health, store, sync, tags, team_hub
+from . import blob_cache, blob_transport, brand, cleanup, diagnostics, feedback, labels, normalization, operations, profiles, relations, sharing, skill_health as health, store, sync, tags, team_hub
 from .scan import SKIP_CONTENT, metadata
 from .sources import github, normalize
 from .store import git_tree, guard
@@ -83,7 +83,7 @@ def _settings(value):
 
 
 def settings(home):
-    path = Path(home) / '.skill-pilot/team.json'
+    path = Path(home) / '.skill-pilot' / brand.TEAM_CONFIG_NAME
     if not path.exists():
         return {}
     try:
@@ -437,7 +437,7 @@ def save_settings(home, body, write_lock=None):
     # Failed connections leave the previous working settings intact.
     from contextlib import nullcontext
     with write_lock if write_lock is not None else nullcontext():
-        labels.atomic_write(home, 'team.json', json.dumps(config, ensure_ascii=False) + '\n', 0o600)
+        labels.atomic_write(home, brand.TEAM_CONFIG_NAME, json.dumps(config, ensure_ascii=False) + '\n', 0o600)
     return {**result, 'message': '分享站已连接，设置已保存。'}
 
 
@@ -720,7 +720,7 @@ def _health_records(home, config, member, data, timestamp, cards):
 
 def _health_connection(home):
     home = Path(home).resolve()
-    if not health.within(home / '.skill-pilot/team.json', home):
+    if not health.within(home / '.skill-pilot' / brand.TEAM_CONFIG_NAME, home):
         raise ValueError('分享站设置的位置不在主目录内。')
     return _connection(home)
 
@@ -1303,7 +1303,7 @@ def _publication_paths(root, blocked, *, skill):
     """List file paths without following links outside the selected folder."""
     resolved_root = root.resolve()
     ignored = {name.lower() for name in (SKIP_CONTENT if skill else SKIP_CONTENT | {'__MACOSX'})}
-    secret_names = (*SECRET_NAMES, 'team.json', 'settings.json')
+    secret_names = (*SECRET_NAMES, *brand.TEAM_SECRET_NAMES, 'settings.json')
 
     def sensitive(name):
         return any(fnmatch.fnmatch(name.lower(), pattern) for pattern in secret_names)
@@ -1655,7 +1655,7 @@ def _is_link_path(path):
     return path.is_symlink() or is_junction(path)
 
 
-DOC_SECRET_NAMES = (*SECRET_NAMES, 'team.json', 'settings.json')
+DOC_SECRET_NAMES = (*SECRET_NAMES, *brand.TEAM_SECRET_NAMES, 'settings.json')
 
 
 def _looks_like_text_secret(raw, extra_secrets=()):

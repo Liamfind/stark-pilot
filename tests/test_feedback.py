@@ -119,7 +119,7 @@ class FeedbackTests(unittest.TestCase):
         self.member = self.hub.store.add_member('示例同事')
         self.serve(self.hub)
         self.config = {'url': f'http://127.0.0.1:{self.hub.server_port}', 'key': self.member['token']}
-        labels.atomic_write(self.home, 'team.json', json.dumps(self.config), 0o600)
+        labels.atomic_write(self.home, 'team-stark.json', json.dumps(self.config), 0o600)
         self.dashboard = Dashboard({'home': str(self.home), 'agents': [], 'skills': []})
         self.serve(self.dashboard)
         self.row = diagnostics.record(self.home, 'backend', '读取文件', OSError('模拟故障'))
@@ -266,7 +266,7 @@ class FeedbackTests(unittest.TestCase):
             self.assertEqual(self.request('/api/diagnostics/submit', {'ticket': prepared['ticket']})[0], 400)
             prepared = self.preview()
             other = self.hub.store.add_member('另一位同事')
-            labels.atomic_write(self.home, 'team.json', json.dumps(self.config | {'key': other['token']}), 0o600)
+            labels.atomic_write(self.home, 'team-stark.json', json.dumps(self.config | {'key': other['token']}), 0o600)
             self.assertEqual(self.request('/api/diagnostics/submit', {'ticket': prepared['ticket']})[0], 400)
             send.assert_not_called()
 
@@ -829,12 +829,12 @@ const refreshLog = async () => {}, loadCleanup = async () => {};
             self.assertFalse(offline['can_attach'])
             self.assertIn('无法连接分享站', offline['attach_reason'])
             self.assertEqual(offline['payload']['error_id'], self.row['error_id'])
-        (self.home / '.skill-pilot/team.json').unlink()
+        (self.home / '.skill-pilot/team-stark.json').unlink()
         disconnected = self.preview()
         self.assertFalse(disconnected['can_send'])
         self.assertFalse(disconnected['can_attach'])
         self.assertIn('尚未连接团队分享站', disconnected['attach_reason'])
-        labels.atomic_write(self.home, 'team.json', json.dumps(self.config), 0o600)
+        labels.atomic_write(self.home, 'team-stark.json', json.dumps(self.config), 0o600)
         # Manual feedback (no error_id) with screenshot works end-to-end without mutating detail.
         status, manual = self.request('/api/diagnostics/preview', {'note': '主动反馈带图', 'attachments': [png]})
         self.assertEqual(status, 200, manual)
@@ -931,7 +931,7 @@ const refreshLog = async () => {}, loadCleanup = async () => {};
         OldHub.member = self.member
         old_hub = ThreadingHTTPServer(('127.0.0.1', 0), OldHub)
         self.serve(old_hub)
-        labels.atomic_write(self.home, 'team.json', json.dumps({
+        labels.atomic_write(self.home, 'team-stark.json', json.dumps({
             'url': f'http://127.0.0.1:{old_hub.server_port}', 'key': self.member['token']}), 0o600)
         try:
             prepared_old = self.preview(attachments=[png])
@@ -943,7 +943,7 @@ const refreshLog = async () => {}, loadCleanup = async () => {};
             self.assertNotIn(('POST', '/api/feedback'), old_calls)
             self.assertFalse(self.preview()['submitted'])
         finally:
-            labels.atomic_write(self.home, 'team.json', json.dumps(self.config), 0o600)
+            labels.atomic_write(self.home, 'team-stark.json', json.dumps(self.config), 0o600)
         # 5. Even if a broken hub returns 200 on /api/feedback/with-attachments without matching attachment IDs, dashboard rejects.
         prepared = self.preview(attachments=[png])
         real_request = team._request

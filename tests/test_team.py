@@ -1077,6 +1077,7 @@ class TeamTests(unittest.TestCase):
         self.assertEqual(record['agents'], [])
         with tarfile.open(self.other / '.skill-pilot/backups' / record['backup_id'] / 'files.tar') as archive:
             self.assertNotIn('.skill-pilot/team.json', archive.getnames())
+            self.assertNotIn('.skill-pilot/team-stark.json', archive.getnames())
         self.ok(self.b, '/api/undo', {'id': installed['operation'], 'confirmed': True, 'revision': operations.table(self.other)['revision']})
         self.assertEqual(self.library(self.other), before)
         with patch.object(github, 'inspect', side_effect=AssertionError('installation must use the hub')):
@@ -1990,7 +1991,7 @@ class TeamTests(unittest.TestCase):
     def test_settings_are_private_separate_and_checked_before_replacement(self):
         self.assertEqual(self.ok(self.a, '/api/team'), {'url': '', 'has_key': False, 'configured': False, 'member': None})
         self.configure()
-        path = self.home / '.skill-pilot/team.json'
+        path = self.home / '.skill-pilot/team-stark.json'
         original = path.read_bytes()
         if os.name != "nt":
             self.assertEqual(path.stat().st_mode & 0o777, 0o600)
@@ -2010,7 +2011,7 @@ class TeamTests(unittest.TestCase):
         with contextlib.redirect_stderr(io.StringIO()) as stderr:
             result = self.ok(self.a, '/api/team/settings', {'url': self.url, 'name': '  示例新成员  '})
             self.assertEqual(result['member']['name'], '示例新成员')
-            path = self.home / '.skill-pilot/team.json'
+            path = self.home / '.skill-pilot/team-stark.json'
             original = path.read_bytes()
             saved = json.loads(original)
             self.assertEqual(set(saved), {'url', 'key'})
@@ -2039,7 +2040,7 @@ class TeamTests(unittest.TestCase):
         self.assertTrue(self.cards()['acme-local']['can_rate'])
 
     def test_damaged_settings_are_repaired_only_after_join_succeeds(self):
-        path = self.home / '.skill-pilot/team.json'
+        path = self.home / '.skill-pilot/team-stark.json'
         damaged = [b'{"url":', b'\xff', b'[]', json.dumps({'url': self.url}).encode(),
                    json.dumps({'url': self.url, 'key': ''}).encode()]
         for raw in damaged:
@@ -2069,7 +2070,7 @@ class TeamTests(unittest.TestCase):
         status, result = self.request(self.a, '/api/team/settings', {'url': self.url, 'name': '示例新成员'})
         self.assertEqual(status, 409)
         self.assertEqual(result['error'], '这个分享站需要管理员发的口令，请点「管理员给了口令？」填上。')
-        self.assertFalse((self.home / '.skill-pilot/team.json').exists())
+        self.assertFalse((self.home / '.skill-pilot/team-stark.json').exists())
         self.assertEqual([store.physical_state(home) for home in (self.home, self.hub.store.data)], before)
         connected = self.ok(self.a, '/api/team/settings', {'url': self.url, 'key': self.first['token'], 'name': []})
         self.assertEqual(connected['member']['id'], self.first['id'])
@@ -2097,7 +2098,7 @@ class TeamTests(unittest.TestCase):
     def test_removed_member_can_rejoin_by_name(self):
         self.hub.open = True
         connected = self.ok(self.a, '/api/team/settings', {'url': self.url, 'name': '示例新成员'})
-        path = self.home / '.skill-pilot/team.json'
+        path = self.home / '.skill-pilot/team-stark.json'
         old_key = json.loads(path.read_bytes())['key']
         original = path.read_bytes()
         self.hub.store.remove_member(connected['member']['id'])
@@ -2209,7 +2210,7 @@ class TeamTests(unittest.TestCase):
 
     def test_status_keeps_address_and_has_key_offline_wrong_key_and_version_error(self):
         self.configure()
-        path = self.home / '.skill-pilot/team.json'
+        path = self.home / '.skill-pilot/team-stark.json'
         original = path.read_bytes()
         for key in ('wrong', self.first['token']):
             with socket.socket() as unused:
@@ -2325,17 +2326,17 @@ class TeamTests(unittest.TestCase):
 
     def test_fake_home_skips_team_settings_and_saving_cannot_follow_outside_link(self):
         self.configure()
-        (self.home / '.skill-pilot/key-link').symlink_to(self.home / '.skill-pilot/team.json')
+        (self.home / '.skill-pilot/key-link').symlink_to(self.home / '.skill-pilot/team-stark.json')
         spec = importlib.util.spec_from_file_location('fake_home_team', store.PROJECT / 'scripts/make-fake-home.py')
         module = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(module)
         destination = self.root / 'Another Example Home'
         module.make_fake_home(self.home, destination)
-        self.assertFalse((destination / '.skill-pilot/team.json').exists())
+        self.assertFalse((destination / '.skill-pilot/team-stark.json').exists())
         self.assertFalse((destination / '.skill-pilot/key-link').exists())
         outside = self.root / 'Outside settings.json'
         outside.write_text('example private settings')
-        path = self.home / '.skill-pilot/team.json'
+        path = self.home / '.skill-pilot/team-stark.json'
         path.unlink()
         path.symlink_to(outside)
         before = store.physical_state(self.root)

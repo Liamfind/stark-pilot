@@ -803,7 +803,7 @@ class VersionFormatAndReadTests(unittest.TestCase):
             self.assertIn('截图', preview['payload']['attachments_summary'])
             self.assertFalse(preview['can_send'])
 
-            team_path = self.home / '.skill-pilot/team.json'
+            team_path = self.home / '.skill-pilot/team-stark.json'
             team_path.parent.mkdir(parents=True, exist_ok=True)
             team_path.write_text(json.dumps({'url': 'http://127.0.0.1:9', 'key': 'member-token'}), encoding='utf-8')
             old_hub = {'api': 2, 'service': 'skill-pilot-team',

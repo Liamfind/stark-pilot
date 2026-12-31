@@ -229,7 +229,7 @@ class LoadingTests(unittest.TestCase):
         self.publish(self.folder())
         base = self.ok(self.b, '/api/team/catalog')['deliverables'][0]['open_url'] + 'f/'
         self.assertEqual(demos.get(self.b, base + 'index.html')[0], 200)
-        (self.other / '.skill-pilot/team.json').write_text('{"url": "' + self.url + '", "key": "wrong"}')
+        (self.other / '.skill-pilot/team-stark.json').write_text('{"url": "' + self.url + '", "key": "wrong"}')
         self.assertEqual(demos.get(self.b, base + 'index.html', {'If-None-Match': '*'})[0], 401)
 
     def _warm_demo_viewers(self, folder):

@@ -576,7 +576,7 @@ class TeamDashboardActivityTests(unittest.TestCase):
         with socket.socket() as unused:
             unused.bind(('127.0.0.1', 0))
             offline_url = f'http://127.0.0.1:{unused.getsockname()[1]}'
-        (self.home / '.skill-pilot/team.json').write_text(
+        (self.home / '.skill-pilot/team-stark.json').write_text(
             json.dumps({'url': offline_url, 'key': self.first['token']}), encoding='utf-8')
         with redirect_stderr(io.StringIO()) as err:
             self.assertEqual(self._get(self.dash_a, '/')[0], 200)
@@ -598,7 +598,7 @@ class TeamDashboardActivityTests(unittest.TestCase):
         self.assertEqual(second_row['opens_today'], 1)
 
         # PermissionError / OSError reading team.json silently skips without leaking paths to stderr.
-        with patch.object(team, 'settings', side_effect=PermissionError(str(self.home / '.skill-pilot/team.json'))), \
+        with patch.object(team, 'settings', side_effect=PermissionError(str(self.home / '.skill-pilot/team-stark.json'))), \
                 redirect_stderr(io.StringIO()) as err:
             self.assertEqual(self._post(fresh_b, '/api/team/activity', {})[0], 200)
             self._wait_ping(fresh_b)
