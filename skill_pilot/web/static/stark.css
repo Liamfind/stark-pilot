@@ -1,384 +1,654 @@
-/* Stark Pilot · Iron Man / J.A.R.V.I.S. HUD 主题覆盖层
-   叠在 app.css 与 pixel.css 之上，仅在 html[data-theme^="stark-"] 下生效；
-   原版像素风（html[data-theme="pixel"]）保持零改动、随时可切回。 */
-
-/* 品牌徽标切换：Stark 主题显示方舟反应堆，原版像素显示火箭 */
-.brand-mark-stark { display: none; width: 32px; height: 32px; flex: none; }
-html[data-theme^="stark-"] .brand-mark-pixel { display: none; }
-html[data-theme^="stark-"] .brand-mark-stark { display: block; }
-
-/* Stark 背景画布默认仅在 Stark 主题显示 */
-.stark-scene { display: none; position: absolute; z-index: 0; top: 0; left: 0; width: 100%; height: 420px; overflow: hidden; pointer-events: none; }
-.stark-scene canvas { display: block; width: 100%; height: 100%; }
-html[data-theme^="stark-"] .stark-scene { display: block; }
-html[data-theme^="stark-"] :is(.pixel-scene, #team-pets, #pet-walls, .pets-toggle) { display: none !important; }
-html[data-theme^="stark-"] #brand-home::before { display: none !important; }
-
-/* ---------- Stark Dark（默认 · Mark 战甲暗夜 HUD） ---------- */
+/* Stark Pilot · 仅覆盖 Stark 外观。像素模式不占用徽标或画布的位置。 */
+html:not([data-theme^="stark-"]) :is(.brand-mark-stark, .stark-scene) { display: none; }
 
 html[data-theme="stark-dark"] {
   color-scheme: dark;
-
-  --ground: #0B0E14;
-  --panel: #121722;
-  --panel-soft: #171E2C;
-  --panel-deep: #1E2738;
-  --line: rgba(212, 160, 23, 0.22);
-  --line-strong: #3E4C63;
-  --ink: #F1F5F9;
-  --ink-2: #CBD5E1;
-  --muted: #94A3B8;
-  --shell: #991B1B;
-  --shell-2: #B91C1C;
-  --shell-ink: #FFFDF8;
-  --shell-ink-2: #FDE68A;
-
-  --stark-gold: #D4A017;
-  --stark-gold-bright: #F0C44D;
-  --stark-gold-soft: rgba(212, 160, 23, 0.14);
-  --stark-arc: #00D8FF;
-  --stark-arc-soft: rgba(0, 216, 255, 0.16);
-  --stark-crimson: #991B1B;
-  --stark-border: rgba(212, 160, 23, 0.34);
-  --stark-hover-bg: #243046;
-  --stark-row-line: rgba(148, 163, 184, 0.14);
-  --stark-group-bg: #1A2232;
-  --stark-dot: #64748B;
-  --stark-dot-n1: #38BDF8;
-  --stark-dot-idle: #334155;
-
-  --pending: #F59E0B;
-  --pending-bg: #2E210A;  --pending-ink: #FBBF24;
-  --warn-bg: #2E210A;     --warn-ink: #FBBF24;
-  --ok-bg: #0D2B22;       --ok-ink: #4ADE80;
-  --danger-bg: #321216;   --danger-ink: #F87171;
-  --info-bg: #0D2234;     --info-ink: #38BDF8;
-  --info-line: rgba(56, 189, 248, 0.35);
-  --info-hover: #13324D;
-
-  --focus: #38BDF8;
-  --shadow-1: 0 8px 28px rgba(0, 0, 0, 0.42);
-  --shadow-2: 0 18px 48px rgba(0, 0, 0, 0.62);
+  --ground: #0d1015;
+  --panel: #181d25;
+  --panel-soft: #1f2630;
+  --panel-deep: #29323f;
+  --line: #343d49;
+  --line-strong: #7d8c9e;
+  --ink: #f3f5f8;
+  --ink-2: #d6dce5;
+  --muted: #aab6c6;
+  --shell: #841a20;
+  --shell-2: #b12c2c;
+  --shell-ink: #fffaf1;
+  --shell-ink-2: #ffe0a6;
+  --stark-gold: #e0b669;
+  --stark-red: #e25049;
+  --stark-arc: #58d8ea;
+  --stark-hover: #262f3b;
+  --stark-grid: #9cabbf;
+  --stark-rim: #404854;
+  --stark-dot: #93a3b9;
+  --stark-agent-ink: #fff;
+  --pending: #efb343;
+  --pending-bg: #392b19;  --pending-ink: #ffd38a;
+  --warn-bg: #392b19;     --warn-ink: #ffd38a;
+  --ok-bg: #12322a;       --ok-ink: #76dfac;
+  --danger-bg: #401e22;   --danger-ink: #ff9c96;
+  --info-bg: #302a20;     --info-ink: #f0c784;
+  --info-line: #786241;   --info-hover: #493a26;
+  --focus: #ffda8c;
+  --shadow-1: 0 3px 14px rgb(0 0 0 / 0.16);
+  --shadow-2: 0 12px 40px rgb(0 0 0 / 0.48);
 }
-
-/* ---------- Stark Light（Stark Lab 钛银亮色模式） ---------- */
 
 html[data-theme="stark-light"] {
   color-scheme: light;
-
-  --ground: #F1F3F7;
-  --panel: #FFFFFF;
-  --panel-soft: #F7F8FB;
-  --panel-deep: #E5E9F0;
-  --line: rgba(176, 131, 18, 0.24);
-  --line-strong: #94A3B8;
-  --ink: #141923;
-  --ink-2: #3B4556;
-  --muted: #5C677A;
-  --shell: #A61B1B;
-  --shell-2: #C81E1E;
-  --shell-ink: #FFFFFF;
-  --shell-ink-2: #FDE68A;
-
-  --stark-gold: #B08312;
-  --stark-gold-bright: #C99614;
-  --stark-gold-soft: rgba(176, 131, 18, 0.12);
-  --stark-arc: #0284C7;
-  --stark-arc-soft: rgba(2, 132, 199, 0.14);
-  --stark-crimson: #A61B1B;
-  --stark-border: rgba(176, 131, 18, 0.36);
-  --stark-hover-bg: #DCE3EE;
-  --stark-row-line: rgba(20, 25, 35, 0.08);
-  --stark-group-bg: #ECEFF5;
-  --stark-dot: #64748B;
-  --stark-dot-n1: #0284C7;
-  --stark-dot-idle: #CBD5E1;
-
-  --pending: #D97706;
-  --pending-bg: #FEF3C7;  --pending-ink: #92400E;
-  --warn-bg: #FEF3C7;     --warn-ink: #92400E;
-  --ok-bg: #DCFCE7;       --ok-ink: #166534;
-  --danger-bg: #FEE2E2;   --danger-ink: #B91C1C;
-  --info-bg: #E0F2FE;     --info-ink: #0369A1;
-  --info-line: #BAE6FD;
-  --info-hover: #BAE6FD;
-
-  --focus: #0284C7;
-  --shadow-1: 0 4px 16px rgba(15, 23, 42, 0.06);
-  --shadow-2: 0 14px 40px rgba(15, 23, 42, 0.12);
+  --ground: #edf0f4;
+  --panel: #fff;
+  --panel-soft: #f6f8fa;
+  --panel-deep: #e4e9ef;
+  --line: #d9dfe6;
+  --line-strong: #697687;
+  --ink: #181e28;
+  --ink-2: #374353;
+  --muted: #4d596a;
+  --shell: #871a20;
+  --shell-2: #ae2627;
+  --shell-ink: #fff;
+  --shell-ink-2: #ffe7b9;
+  --stark-gold: #805810;
+  --stark-red: #a42225;
+  --stark-arc: #006f83;
+  --stark-hover: #eef2f6;
+  --stark-grid: #68788d;
+  --stark-rim: #c8d0da;
+  --stark-dot: #536b85;
+  --stark-agent-ink: #111827;
+  --pending: #955900;
+  --pending-bg: #fff3d8;  --pending-ink: #774707;
+  --warn-bg: #fff3d8;     --warn-ink: #774707;
+  --ok-bg: #e0f4ea;       --ok-ink: #135a38;
+  --danger-bg: #ffe8e6;   --danger-ink: #982026;
+  --info-bg: #f9efe3;     --info-ink: #892126;
+  --info-line: #d9bea8;   --info-hover: #f7e5d1;
+  --focus: #88161e;
+  --shadow-1: 0 3px 12px rgb(21 32 48 / 0.05);
+  --shadow-2: 0 12px 40px rgb(21 32 48 / 0.16);
 }
 
-/* ---------- 工业 45° 斜切角、字体与基础控件 ---------- */
-
+/* 红金集中在战甲、导航和主操作。青蓝保留给已开启的状态和 HUD。 */
 html[data-theme^="stark-"] {
   --font-digits: var(--font-mono);
   --notch: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
   --nick: polygon(5px 0, 100% 0, 100% calc(100% - 5px), calc(100% - 5px) 100%, 0 100%, 0 5px);
+  --stark-face: linear-gradient(115deg, var(--shell-2), var(--shell));
+  --stark-trim: #dfb56d;
+  --stark-edge: inset 0 0 0 1px var(--stark-rim);
+  --stark-mark: linear-gradient(var(--stark-red), var(--stark-red)) left center / 3px 60% no-repeat;
+  --stark-gap: clamp(12px, 1.7vh, 20px);
+  --motion-stark-sweep: 24s;
+
+  & :is(.brand-mark-pixel, .pixel-scene, #team-pets, #pet-walls, .pets-toggle, .festival-only-pixel),
+  & #brand-home::before { display: none !important; }
+  & .stark-scene {
+    position: absolute;
+    inset: 0 0 auto;
+    height: 0;
+    overflow: hidden;
+    z-index: 0;
+    pointer-events: none;
+  }
+  & .stark-scene canvas { display: block; width: 100%; height: 100%; }
+
+  & .stark-suit {
+    display: block;
+    position: absolute;
+    top: var(--suit-top, 0);
+    left: var(--suit-x, 0);
+    transform: translateX(-50%);
+    width: var(--suit-width, 0px);
+    height: auto;
+  }
+  & .stark-scene:not(.has-dial) .stark-suit { width: 0; }
+  & .stark-glints {
+    opacity: 0;
+    transition: opacity var(--motion-quick) var(--ease);
+  }
+  & .stark-scene.is-linked .stark-glints { opacity: 1; }
+  & .stark-coupler {
+    stroke: var(--stark-trim);
+    transition: stroke var(--motion-quick) var(--ease);
+  }
+  & .stark-scene.is-linked .stark-coupler { stroke: color-mix(in srgb, var(--stark-link) 90%, white); }
+  & .stark-scene.is-scanning .stark-flux { animation: stark-sweep var(--motion-stark-sweep) linear infinite; }
+
+  & .topbar-row {
+    padding: 0 16px 0 0;
+    gap: 16px;
+    background: var(--panel);
+    box-shadow: var(--stark-edge), inset 0 -2px var(--line);
+  }
+  & .brand {
+    justify-self: start;
+    align-self: stretch;
+    padding: 8px 32px 8px 14px;
+    gap: 10px;
+    color: var(--shell-ink);
+    background: linear-gradient(112deg, #68151c, #9c2528 71%, #7d191c 71% 89%, var(--stark-trim) 89% 90%, transparent 90%);
+  }
+  & .brand-name { font: 750 17px/1.25 var(--font-display); text-transform: uppercase; letter-spacing: 0.055em; }
+  & .brand-mark-stark { display: block; width: 36px; height: 36px; isolation: isolate; }
+  & .topbar-end:not(:has(> :not([hidden])))::after {
+    content: "";
+    width: 45px;
+    height: 12px;
+    background: repeating-linear-gradient(-64deg, var(--stark-gold) 0 4px, transparent 4px 8px);
+    opacity: 0.64;
+  }
+  & :is(.nav, .segmented) > .selection-plate,
+  & .nav:not(:has(.selection-plate)) .nav-item[aria-current="page"],
+  & .segmented:not(:has(.selection-plate)) .seg[aria-pressed="true"] {
+    background: var(--stark-face);
+    box-shadow: inset 0 -2px var(--stark-trim);
+  }
+  & .nav-item { padding-inline: 14px; }
+  & :is(.btn-primary, .home-cta) {
+    background: var(--stark-face);
+    color: var(--shell-ink);
+    box-shadow: inset 0 0 0 1px #d69c59 !important;
+  }
+  & :is(.btn-primary, .home-cta):hover:not(:disabled) {
+    background: var(--shell-2);
+    box-shadow: inset 0 0 0 1px var(--stark-trim), inset 0 -2px var(--stark-trim) !important;
+  }
+  & .btn:not(.btn-primary, .btn-quiet, .btn-update, .btn-danger-ink, .btn-danger-solid):hover:not(:disabled),
+  & .jobs-toggle:hover { background: var(--stark-hover); color: var(--ink); }
+
+  /* 面板由明度分层，金色只标出当前操作与标题。 */
+  & :is(.skills-main, .rail-list, .rail-note, .install-box, .set-block, .first-run, .home-lower,
+    .home-map-wrap, .home-guide-card, .store-card, .store-duo-board, .deliverable-card,
+    .doc-card, .store-pack-strip, .table-wrap, .tools-list, .banner) {
+    box-shadow: var(--stark-edge);
+  }
+  & :is(.action-bar, .program-popup, .jobs-panel, .side-panel, .dialog) {
+    box-shadow: inset 0 0 0 1px var(--stark-gold), var(--shadow-2);
+  }
+  & .dialog::backdrop { background: rgb(5 8 15 / 0.68); }
+  & :is(.rail-list, .filter-rail .filters) .selection-plate {
+    background: var(--stark-mark), var(--panel-deep);
+    box-shadow: none;
+  }
+  & .filter-group-list > .selection-plate::before { display: none; }
+  & :is(.rail-item, .filter-option):hover { color: var(--ink); }
+  & .segmented { background: var(--panel-deep); }
+  & .input, & .search-field {
+    background: var(--panel-soft);
+    color: var(--ink);
+    box-shadow: inset 0 0 0 1px var(--line-strong);
+  }
+  & :is(.search-field, .install-box) .input { background: transparent; box-shadow: none; }
+  & .search-field:focus-within, & .install-box:focus-within {
+    outline: none;
+    box-shadow: inset 0 0 0 2px var(--focus);
+  }
+  & .btn-danger-solid:not(:hover) { background: #962328; color: #fff; }
+  & .btn-update .n { color: var(--info-bg); }
+  & .switch {
+    background: var(--line-strong);
+    clip-path: polygon(4px 0,100% 0,100% calc(100% - 4px),calc(100% - 4px) 100%,0 100%,0 4px);
+  }
+  & .switch::after { background: var(--panel); }
+  & .switch[aria-checked="true"] { background: var(--stark-arc); }
+  & .switch.is-pending { box-shadow: inset 0 0 0 3px var(--pending); }
+  & input[type="checkbox"] { box-shadow: inset 0 0 0 1.5px var(--line-strong); }
+  & input[type="checkbox"]:checked {
+    box-shadow: inset 0 0 0 1px var(--stark-gold);
+    background: var(--shell) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath fill='none' stroke='%23FFFDF8' stroke-width='2' d='M2 6.2 4.8 9 10 3'/%3E%3C/svg%3E") center / 12px no-repeat;
+  }
+  & input[type="checkbox"]:indeterminate {
+    box-shadow: inset 0 0 0 1px var(--stark-gold);
+    background: linear-gradient(var(--shell-ink),var(--shell-ink)) center / 8px 2px no-repeat var(--shell);
+  }
+  & :focus-visible { outline: 2px solid var(--focus) !important; outline-offset: -2px !important; }
+  & :is(.brand, .btn-primary, .home-cta, .nav-item[aria-current], .seg[aria-pressed="true"], input:checked):focus-visible {
+    outline-color: #fff0b9 !important;
+    outline-offset: -4px !important;
+  }
+  & :is(.switch, input[type="checkbox"]):focus-visible {
+    clip-path: none;
+    outline-color: var(--focus) !important;
+    outline-offset: 2px !important;
+  }
+  & :is(.skill-name, .link-btn, .home-todo-go, .home-link):focus-visible { outline-offset: 2px !important; }
 }
 
-html[data-theme^="stark-"] body {
-  background-color: var(--ground);
-  color: var(--ink);
+@keyframes stark-sweep { to { stroke-dashoffset: -100; } }
+
+/* 首页：总量和分配说明属于同一行，控件与右侧留出的仪表空间分开。 */
+html[data-theme^="stark-"] {
+  & .home-main { gap: var(--stark-gap); }
+  & .home-hero-copy {
+    width: 48%;
+    display: grid;
+    grid-template-columns: max-content minmax(0, 1fr);
+    align-items: baseline;
+    align-content: center;
+    column-gap: 12px;
+    min-height: 0;
+    padding: 8px 0;
+  }
+  & #home-hero-title {
+    position: static;
+    grid-column: 1 / -1;
+    width: auto;
+    height: auto;
+    clip: auto;
+    margin: 0 0 6px;
+    color: var(--stark-gold);
+    font-size: var(--fs-small);
+    letter-spacing: 0.14em;
+  }
+  & #home-hero-title::before {
+    content: "";
+    display: inline-block;
+    width: 20px;
+    height: 10px;
+    background: repeating-linear-gradient(-65deg, currentColor 0 3px, transparent 3px 6px);
+    margin-right: 8px;
+  }
+  & .home-big-n {
+    font-family: var(--font-digits);
+    font-size: min(7.5vw, clamp(60px, 9vh, 88px));
+    font-weight: 750;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.055em;
+    color: var(--ink);
+  }
+  & .home-who { margin: 0; max-width: 32vw; overflow-wrap: anywhere; color: var(--ink-2); font-weight: 500; }
+  & .home-who b { color: var(--info-ink); font-weight: 700; }
+  & .home-actions { grid-column: 1 / -1; margin-top: 18px; }
+  & .home-jump { box-shadow: var(--stark-edge); }
+  & :is(.home-map-head, .home-section-head, .shelf-head, .set-head) h2 {
+    padding-left: 12px;
+    background: var(--stark-mark);
+  }
+
+  /* 所有 Agent 共用同一基线，进度条仍表示单次对话的相对占用。 */
+  & .home-agents {
+    grid-template: none / repeat(auto-fit, minmax(min(100%, max(21%, 210px)), 1fr));
+    grid-auto-flow: row;
+    gap: var(--stark-gap);
+  }
+  & .home-agents .home-agent:nth-child(n) {
+    display: grid;
+    grid-row: auto;
+    grid-template: auto auto 6px auto / minmax(0, 1fr) auto;
+    align-content: center;
+    align-items: center;
+    gap: 8px;
+    min-height: 0;
+    padding: clamp(12px, 2.1vh, 21px) clamp(14px, 1.4vw, 22px);
+    line-height: 1.45;
+    clip-path: var(--notch);
+    background: linear-gradient(110deg, var(--panel-soft), var(--panel) 72%);
+    box-shadow: var(--stark-edge);
+    transition: box-shadow var(--motion-quick) var(--ease), transform var(--motion-quick) var(--ease);
+  }
+  & .home-agent:nth-child(n)::before {
+    display: block;
+    inset: 0 12px auto auto;
+    width: 34px;
+    height: 2px;
+    background: var(--stark-gold);
+    opacity: 0.54;
+  }
+  & .home-agent:nth-child(n)::after { display: none; animation: none !important; }
+  & .home-agent-top { grid-column: 1; }
+  & .home-agent:nth-child(n) .home-agent-share {
+    display: block;
+    grid-area: 1 / 2;
+    max-width: 9em;
+    font-size: var(--fs-tiny);
+  }
+  & .home-agent-name { font-size: 15px; }
+  & :is(.home-agent-name, .rail-name, .who-name, .install-target, .assign-to-agents .check-hit, .plugin-also) .swatch {
+    display: inline-block;
+    flex: none;
+    width: 15px;
+    height: 16px;
+    background: var(--c, var(--stark-gold));
+    background: radial-gradient(circle, var(--panel) 0 18%, transparent 20%),
+                color-mix(in srgb, var(--c, var(--stark-gold)) 74%, var(--stark-agent-ink));
+    clip-path: polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);
+    animation: none !important;
+    transition: transform var(--motion-quick) var(--ease);
+  }
+  & .home-agent:nth-child(n) .home-agent-n {
+    grid-column: 1 / -1;
+    margin: 0;
+    font: 700 30px/1.1 var(--font-digits);
+    font-variant-numeric: tabular-nums;
+  }
+  & .home-agent:nth-child(n) .home-agent-n small { display: inline; }
+  & .home-agent:nth-child(n) .home-bar {
+    display: block;
+    grid-column: 1 / -1;
+    height: 6px;
+    margin: 0;
+    mask: repeating-linear-gradient(90deg, #000 0 10px, transparent 10px 12px);
+  }
+  & .home-agent-tok { grid-column: 1 / -1; }
+  & :is(.home-bar i, .load-seg) { background: color-mix(in srgb, var(--c) 66%, var(--stark-agent-ink)); }
+  & .home-agents .home-agent:is(:hover, :focus-visible) {
+    background: var(--stark-hover);
+    box-shadow: inset 0 0 0 1px var(--stark-gold);
+  }
+  & :is(.home-agent, .rail-item):is(:hover, :focus-visible) .swatch { transform: scale(1.15); }
+  & :is(.home-map-wrap, .home-lower) { padding: clamp(14px, 2vh, 22px) clamp(14px, 1.5vw, 24px); scrollbar-width: thin; }
+  & .home-map-head { margin-bottom: 12px; flex-wrap: wrap; gap: 5px 14px; align-items: center; }
+  & .home-map-head h2 { margin-right: auto; }
+  & .stark-key { display: flex; align-items: center; gap: 14px; color: var(--muted); font-size: var(--fs-small); }
+  & :where(.stark-key span:not(.stark-key-keys), .home-idle:not(:empty))::before {
+    content: "";
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    margin-right: 6px;
+    box-shadow: inset 0 0 0 1.5px var(--line-strong);
+  }
+  & .stark-key-many::before { background: var(--stark-gold); box-shadow: none; }
+  & .stark-key-one::before { background: var(--stark-dot); box-shadow: none; transform: scale(0.72); }
+  & .home-hero { --stark-hit: color-mix(in srgb, var(--hit) 70%, var(--stark-agent-ink)); }
+  & .stark-key-active::before { background: var(--stark-hit); box-shadow: none; }
+  & :is(.home-idle:empty, .stark-key-active, .stark-key-keys) { display: none; }
+  & .home-map-head:has(+ .home-map :is(.is-hit, .is-dim, :focus-visible)) :is(.stark-key-one, .stark-key-many) { display: none; }
+  & .home-map-head:has(+ .home-map :is(.is-hit, .is-dim)) .stark-key-active,
+  & .home-map-head:has(+ .home-map :focus-visible) .stark-key-keys { display: inline; }
+  & .home-map { align-content: space-evenly; column-gap: clamp(12px, 1.55vw, 24px); }
+  & .home-cluster-name {
+    min-height: 26px;
+    border-bottom: 1px solid var(--line);
+    font-weight: 600;
+    color: var(--ink);
+  }
+  & .home-cluster-name em { font: 600 var(--fs-small)/1.4 var(--font-digits); color: var(--stark-gold); }
+  & .home-map:has(.home-cluster-name:hover) .home-cluster { opacity: 1; }
+  & .home-cluster-name:focus-visible { outline-offset: 1px !important; }
+  & .home-cluster-name:is(:hover,:focus-visible) { color: var(--info-ink); border-color: currentColor; }
+  & .home-dots {
+    padding-top: 9px;
+    grid-template-columns: repeat(auto-fill, var(--cell));
+    gap: 0;
+    --cell: clamp(13px, 1.68vh, 17px);
+  }
+  & .home-dot {
+    width: var(--cell);
+    height: var(--cell);
+    padding: 2px;
+    background: var(--stark-gold) content-box;
+    transition: background-color var(--motion-quick) var(--ease) min(var(--wait, 0ms), 90ms),
+                opacity var(--motion-quick) var(--ease), transform var(--motion-quick) var(--ease);
+  }
+  & .home-dot.n1 { padding: 3px; background-color: var(--stark-dot); }
+  & .home-dot.idle { background: transparent; box-shadow: none; }
+  & .home-dot.idle::before { content: ""; display: block; height: 100%; box-shadow: inset 0 0 0 1.5px var(--line-strong); }
+  & .home-map .home-dot.is-hit {
+    padding: 2px;
+    background-color: var(--stark-hit);
+    box-shadow: none;
+  }
+  & .home-dot.is-dim { opacity: 0.34; }
+  & .home-dot:focus-visible { outline-offset: 0 !important; }
+  & .home-dot:is(:hover, :focus-visible) { transform: scale(1.18); outline: 1px solid var(--focus); outline-offset: -1px; }
+  & .home-tip { max-width: min(280px, calc(100vw - 16px)); overflow-wrap: anywhere; background: var(--panel-deep); color: var(--ink); box-shadow: inset 0 0 0 1px var(--stark-gold); }
+  & .home-tip span { color: var(--ink-2); }
+  & .home-lower .home-panel { box-shadow: none; }
+  & :is(.home-todo, .home-done) { border-top: 1px solid var(--line); }
+  & .home-todo { column-gap: 10px; padding-block: 14px; }
+  /* 标签与应用原有计数一致。只给接入、配置类建议加标记，检查进度仍沿用原文。 */
+  & .home-todo-ico.warm + .home-todo-text b::before,
+  & .home-todo:is([data-key="ai"], [data-key="team"], [data-key="suggested"]) .home-todo-ico.calm + .home-todo-text b::before {
+    display: inline-block;
+    padding: 1px 6px;
+    margin-right: 7px;
+    font-size: var(--fs-tiny);
+    font-weight: 600;
+    line-height: 1.5;
+    vertical-align: 1px;
+    clip-path: var(--nick);
+    content: "建议";
+    background: var(--panel-deep);
+    color: var(--ink-2);
+  }
+  & .home-todo-ico.warm + .home-todo-text b::before {
+    content: "待办";
+    background: var(--pending-bg);
+    color: var(--pending-ink);
+  }
+  & .home-todo-text > span { color: var(--ink-2); }
+  & .home-todo-go { white-space: nowrap; }
+  & .home-todo.is-link:is(:hover, :focus-within) { background: var(--panel-soft); }
 }
 
-html[data-theme^="stark-"] :focus-visible {
-  outline: 2px solid var(--focus) !important;
-  outline-offset: -2px !important;
+/* 技能、团队、设置统一用一层面板。压缩行间空白，不压缩正文和开关。 */
+html[data-theme^="stark-"] {
+  & .skills-split { gap: var(--stark-gap); }
+  & .skills-split > #agent-head {
+    min-height: 0;
+    margin: 0;
+    padding: 0;
+  }
+  & .agent-head h2 { font-size: 25px; }
+  & .agent-head p { color: var(--ink-2); }
+  & .agent-head .load-big { background: transparent; padding: 5px 0; }
+  & .rail-item .load { padding-left: 23px; }
+  & .load-track, & .load-big .load-track { height: 6px; }
+  & .load-seg:nth-child(even) { opacity: 0.92; }
+  & .skills-main { padding: 14px; }
+  & .skills-main > .toolbar { margin-bottom: 10px; }
+  & .skills-list { box-shadow: none; }
+  & .list-group-head, & .store-duo-head {
+    background: var(--panel-deep);
+    color: var(--ink);
+    border-color: var(--line);
+  }
+  & .list-group-head { padding: 6px 14px; }
+  & .skill-row {
+    --skill-row-columns: minmax(0, 1fr) 100px 80px;
+    contain-intrinsic-size: auto 60px;
+    gap: 10px;
+    padding: 8px 12px;
+    border-color: var(--line);
+  }
+  & .skill-name { overflow-wrap: anywhere; }
+  & .skill-row .meta { font-variant-numeric: tabular-nums; }
+  & :is(.skill-row:not(.is-pending), .store-board-row, .store-row):is(:hover, :focus-within) {
+    background: var(--stark-hover);
+    box-shadow: inset 3px 0 var(--stark-gold);
+  }
+  & .skill-row:has(.skill-select input:checked):not(.is-pending) {
+    background: var(--info-bg);
+    box-shadow: inset 3px 0 var(--stark-red);
+  }
+  & .team-split, & .settings-split { gap: 20px; }
+  & .store-duo-board { clip-path: var(--notch); }
+  & .store-board-num { color: var(--stark-gold); font-family: var(--font-digits); }
+  & .store-board-sub { color: var(--ink-2); font-size: var(--fs-small); }
+  & .set-block { padding: clamp(16px, 1.8vw, 26px); }
+  & .settings-main { gap: 18px; }
+  & .set-group-title { font-size: 17px; }
+  & .settings-main > .set-group-title:not(:first-child) { margin-top: 4px; }
+  & #theme-tabs { max-width: 100%; gap: 4px; }
+  & #theme-tabs .seg { padding: 8px 16px; }
+  & #theme-note { color: var(--ink-2); }
 }
 
-html[data-theme^="stark-"] :is(
-  .topbar-row, .skills-main, .rail-list, .rail-note, .install-box, .set-block, .first-run,
-  .home-panel, .home-map-wrap, .home-agent, .home-guide-card, .store-card, .deliverable-card,
-  .doc-card, .store-pack-strip, .table-wrap, .tools-list, .banner
-) {
-  box-shadow: inset 0 0 0 1px var(--stark-border);
+@media (min-width: 1024px) and (min-height: 600px) {
+  html[data-theme^="stark-"][data-page] .page { padding-block: 24px 20px; }
+  html[data-theme^="stark-"][data-page="home"] .page { padding-top: var(--stark-gap); }
+  html[data-theme^="stark-"] .home-main {
+    grid-template-rows: minmax(min-content, clamp(140px, calc(26vh / var(--z)), 270px)) auto minmax(0, 1fr);
+  }
+  html[data-theme^="stark-"] .home-map { flex: 1; }
+  html[data-theme^="stark-"] .filters > .filter-group-list:only-child { max-height: none; }
+  /* 多行自定义 Agent 不挤掉下方的技能和待处理区域。 */
+  html[data-theme^="stark-"] .home-main:has(.home-agent:nth-child(5)) {
+    grid-template-rows: auto auto minmax(200px, 1fr);
+  }
+  html[data-theme^="stark-"][data-page="home"]:has(.home-agent:nth-child(5)) body {
+    height: auto;
+    min-height: 100vh;
+    overflow: visible;
+  }
+}
+@media (max-height: 740px) and (min-width: 1024px) {
+  html[data-theme^="stark-"] {
+    & .home-hero-copy { padding-block: 2px; }
+    & .home-actions { margin-top: 10px; }
+    & .home-big-n { font-size: 54px; }
+    & .home-agents .home-agent:nth-child(n) { padding-block: 10px; gap: 5px; }
+    & .home-agent:nth-child(n) .home-agent-n { font-size: 25px; }
+    & :is(.home-map-wrap, .home-lower) { padding-block: 12px; }
+    & .home-todo { padding-block: 5px; }
+    & .home-lower { padding-block: 10px; }
+    & .home-map-head { margin-bottom: 6px; }
+    & .home-dots { padding-top: 5px; --cell: 12px; }
+  }
+}
+@media (min-width: 721px) and (max-width: 1199px) {
+  html[data-theme^="stark-"] {
+    & .topbar-row { grid-template-columns: max-content minmax(0, 1fr) auto; gap: 10px; }
+    & .nav { justify-self: center; max-width: 100%; }
+    & .nav-item { padding-inline: 10px; }
+    & .brand { padding-inline: 12px 32px; }
+    & .brand-name { font-size: 16px; }
+    & .topbar-end:not(:has(> :not([hidden])))::after { width: 24px; }
+    & .home-agent-per { display: inline; }
+    & .skill-row { --skill-row-columns: minmax(0, 1fr) 92px 72px; gap: 6px; padding-inline: 8px; }
+    & .skills-browser:not(.without-filters) { grid-template-columns: 142px minmax(0, 1fr); gap: 10px; }
+    & .filter-rail { width: 142px; }
+  }
+}
+@media (max-width: 1023px) {
+  html[data-theme^="stark-"] {
+    & .page { padding-top: 20px; }
+    & .home-hero-copy { padding-bottom: 14px; }
+    & .home-agents { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    & .home-map { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    /* 空项目有两个同一操作的入口，窄屏只保留标题旁的添加按钮。 */
+    & .rail:has(#project-rail-empty:not([hidden])):has(#project-add-btn:not([hidden])) {
+      grid-template-columns: max-content minmax(0, 1fr);
+      align-items: center;
+      & #project-rail-empty { display: none; }
+      & #install-rail { grid-template-columns: minmax(0, 1fr); }
+      & > :first-child, & #rail-notes, & #install-rail:has(#install-card:not([hidden])) { grid-column: 1 / -1; }
+      & #project-rail-section .rail-section-head { padding-inline: 2px; gap: 2px; }
+    }
+    & #rail-notes:empty { display: none; }
+    & .rail-section .rail-list { grid-auto-flow: row; grid-template-columns: repeat(auto-fit, minmax(min(158px, 100%), 1fr)); }
+    & .settings-nav { position: static; display: grid; grid-template-columns: repeat(2, auto); }
+    & .set-nav-group { flex-wrap: wrap; }
+    & .set-block { scroll-margin-top: 8px; }
+    & .team-rail { flex-wrap: wrap; overflow: visible; }
+    & .team-rail #store-views { display: flex; flex-wrap: wrap; max-width: 100%; }
+    & .team-rail-item { flex: 1 1 auto; width: auto; }
+  }
+}
+@media (max-width: 920px) and (min-width: 721px) {
+  html[data-theme^="stark-"] .nav-icon { display: none; }
+}
+@media (max-width: 720px) {
+  html[data-theme^="stark-"] {
+    & .topbar { margin-top: 10px; }
+    & .topbar-row { padding: 0 0 6px; gap: 6px; }
+    & .topbar-end { padding-right: 10px; }
+    & .brand { padding: 6px 30px 6px 10px; gap: 6px; }
+    & .brand-name { font-size: 15px; }
+    & .brand-mark-stark { width: 28px; height: 28px; }
+    & .nav { margin: 0 6px; }
+    & .nav-item { padding-inline: 0; }
+    & .page { padding-top: 16px; }
+    & .home-hero-copy { width: 100%; grid-template-columns: minmax(0, 1fr); gap: 3px; padding-block: 0 6px; }
+    & .home-big-n { font-size: min(12.5vw, 56px); }
+    & :is(.home-big, .home-who) { max-width: 54%; }
+    & .home-who { font-size: clamp(13px, 4vw, 14px); text-wrap: balance; }
+    & .home-actions { gap: 8px; margin-top: 10px; }
+    & :is(.home-cta, .home-jump) { padding-inline: 12px; }
+    & .home-map { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    & .home-agent-name { font-size: 14px; }
+    & .home-agents .home-agent:nth-child(n) { padding: 12px; gap: 6px; align-content: start; }
+    & .home-agent:nth-child(n) .home-agent-n { font-size: 24px; }
+    & .home-agent:nth-child(n) .home-agent-share { grid-area: 5 / 1 / auto / -1; max-width: none; }
+    & .home-agent-tok { font-size: var(--fs-tiny); }
+    & .home-todo { padding-block: 10px; }
+    & .skills-split { gap: 8px; }
+    & .skills-split > .rail { gap: 6px; }
+    & #agent-head:not(.is-project) { grid-template-columns: auto minmax(0, 1fr); gap: 4px 10px; }
+    & #agent-head h2 { font-size: 21px; overflow-wrap: anywhere; }
+    & #agent-head:not(.is-project) h2 { max-width: 34vw; }
+    & #agent-head .load-big { grid-column: 1 / -1; max-width: none; padding: 0; }
+    & #agent-rail .rail-item { padding: 4px 7px; gap: 1px; }
+    & #agent-rail .load-track { display: none; }
+    & #agent-rail { grid-template-columns: repeat(auto-fit, minmax(min(100%, 148px), 1fr)); }
+    & .skills-main { padding: 10px; }
+    & .skills-main > .toolbar { gap: 6px; margin-bottom: 6px; }
+    & .skills-main .toolbar-end { gap: 3px; margin-left: auto; }
+    & #skills-tabs .seg, & #updates-check { padding-inline: 7px; }
+    & .skills-browser { row-gap: 6px; }
+    & .filter-rail-head, & .skills-results-head { min-height: 30px; margin-bottom: 3px; }
+    & :is(.filter-group-list, .filter-tag-list) {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 104px), 1fr));
+      max-height: 70px;
+      gap: 2px;
+      overflow-x: hidden;
+    }
+    & .filter-option { width: 100%; padding-inline: 6px; gap: 4px; }
+    & .skills-selection { margin: 0 0 3px; }
+    & .rail-section .rail-item { padding: 7px 8px; gap: 3px; }
+    & .rail-name, & .rail-name > span { gap: 5px; }
+    & .rail-item .load { padding-left: 20px; }
+    & .rail-section .rail-list { padding: 6px; }
+    & .install-rail { grid-template-columns: minmax(0, 1fr); }
+    & .skill-row { --skill-row-columns: minmax(0, 1fr) 50px; padding-inline: 2px; gap: 6px; }
+    & .skill-row:has(.row-end > :nth-child(2)) { --skill-row-columns: minmax(0, 1fr) 84px; }
+    & .skill-name { row-gap: 0; }
+    & .settings-nav { display: flex; flex-wrap: wrap; }
+    & .set-nav-group { flex: 1 1 100%; }
+    & .settings-nav .rail-item { padding: 7px 9px; }
+    & #theme-tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    & #theme-tabs .seg { min-width: 0; font-size: var(--fs-small); padding: 8px 0; }
+    & .team-rail #store-views { flex: 1 1 auto; }
+    & .team-rail-item { padding: 6px 8px; }
+  }
+}
+@media (max-width: 519px) {
+  html[data-theme^="stark-"] {
+    & .home-map { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    & .home-agent-per { display: none; }
+    & .stark-key { order: 1; flex-basis: 100%; font-size: var(--fs-tiny); }
+    & .home-idle { font-size: var(--fs-tiny); }
+    & .skills-main > .toolbar .search-field { flex-basis: 100%; }
+    & #skills-tabs .seg { padding-inline: 5px; }
+    & .rail-name { font-size: var(--fs-small); }
+    & .rail-name small { font-size: var(--fs-tiny); }
+    & .home-agent-top { grid-column: 1 / -1; }
+    & .home-agent-share { line-height: 1.25; }
+  }
+}
+@media (max-width: 419px) {
+  /* 为较长的 Agent 名留出第二行，预览时下方卡片不跳动。 */
+  html[data-theme^="stark-"] .home-who { min-height: 2lh; align-content: center; }
+}
+@media (max-width: 359px) {
+  html[data-theme^="stark-"] .home-agents { grid-template-columns: minmax(0, 1fr); }
 }
 
-html[data-theme^="stark-"] :is(.action-bar, .program-popup, .jobs-panel, .side-panel, .dialog) {
-  box-shadow: inset 0 0 0 1px var(--stark-gold), 0 0 0 1px var(--stark-arc-soft);
-}
-
-html[data-theme^="stark-"] .dialog::backdrop {
-  background: rgba(5, 8, 15, 0.68);
-}
-
-/* 顶栏与品牌字标 */
-html[data-theme^="stark-"] .topbar-row {
-  background: var(--panel);
-  box-shadow: inset 0 0 0 1px var(--stark-border), inset 0 -2px 0 var(--stark-crimson);
-}
-
-html[data-theme^="stark-"] .brand-name {
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  font-weight: 800;
-}
-
-html[data-theme^="stark-"] .nav > .selection-plate,
-html[data-theme^="stark-"] .nav:not(:has(.selection-plate)) .nav-item[aria-current="page"] {
-  background: linear-gradient(135deg, var(--shell), var(--shell-2));
-  box-shadow: inset 0 0 0 1px var(--stark-gold);
-}
-
-html[data-theme^="stark-"] .btn:not(.btn-primary, .btn-quiet, .btn-update, .btn-danger-ink, .btn-danger-solid):hover:not(:disabled),
-html[data-theme^="stark-"] .jobs-toggle:hover {
-  background: var(--stark-hover-bg);
-}
-
-html[data-theme^="stark-"] .btn-primary,
-html[data-theme^="stark-"] .home-cta {
-  background: linear-gradient(135deg, var(--shell), var(--shell-2));
-  color: var(--shell-ink);
-  box-shadow: inset 0 0 0 1px var(--stark-gold) !important;
-}
-
-html[data-theme^="stark-"] .btn-primary:hover:not(:disabled),
-html[data-theme^="stark-"] .home-cta:hover {
-  background: var(--shell-2);
-  box-shadow: inset 0 0 0 1px var(--stark-gold-bright) !important;
-}
-
-html[data-theme^="stark-"] .input {
-  background: var(--panel-soft);
-  color: var(--ink);
-  box-shadow: inset 0 0 0 1px var(--line-strong);
-}
-
-html[data-theme^="stark-"] .input:focus {
-  box-shadow: inset 0 0 0 1.5px var(--stark-arc);
-}
-
-/* 开关与复选框：激活态呈现方舟电光青蓝 */
-html[data-theme^="stark-"] .switch {
-  background: var(--line-strong);
-}
-
-html[data-theme^="stark-"] .switch[aria-checked="true"] {
-  background: var(--stark-arc);
-  box-shadow: inset 0 0 0 1px var(--stark-gold-soft);
-}
-
-html[data-theme^="stark-"] .switch::after {
-  background: var(--panel);
-}
-
-html[data-theme^="stark-"] input[type="checkbox"] {
-  background: var(--panel-soft);
-  box-shadow: inset 0 0 0 1.5px var(--line-strong);
-}
-
-html[data-theme^="stark-"] input[type="checkbox"]:checked {
-  box-shadow: inset 0 0 0 1px var(--stark-gold);
-  background: var(--shell) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath fill='none' stroke='%23FFFDF8' stroke-width='2' stroke-linecap='square' d='M2 6.2 4.8 9 10 3'/%3E%3C/svg%3E") center / 12px no-repeat;
-}
-
-html[data-theme^="stark-"] input[type="checkbox"]:indeterminate {
-  box-shadow: inset 0 0 0 1px var(--stark-gold);
-  background: linear-gradient(var(--shell-ink), var(--shell-ink)) center / 8px 2px no-repeat var(--shell);
-}
-
-/* ---------- Agent 几何能量核徽章（替代像素小人） ---------- */
-
-html[data-theme^="stark-"] :is(.rail-name, .who-name, .install-target, .assign-to-agents .check-hit, .plugin-also) .swatch[data-agent] {
-  width: 14px;
-  height: 14px;
-  background: var(--agent, var(--stark-arc));
-  box-shadow: inset 0 0 0 2px var(--panel), 0 0 0 1.5px var(--agent, var(--stark-arc));
-  clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
-  image-rendering: auto;
-  animation: none !important;
-}
-
-html[data-theme^="stark-"] .rail-item .load {
-  padding-left: 24px;
-}
-
-/* ---------- 首页 HUD 布局覆写 ---------- */
-
-html[data-theme^="stark-"] .home-big-n {
-  font-family: var(--font-mono);
-  font-weight: 800;
-  letter-spacing: -0.04em;
-  color: var(--ink);
-  text-shadow: 0 0 24px var(--stark-arc-soft);
-}
-
-html[data-theme^="stark-"] .home-who b {
-  color: var(--stark-gold-bright);
-}
-
-html[data-theme="stark-light"] .home-who b {
-  color: var(--shell);
-}
-
-html[data-theme^="stark-"] .home-agent {
-  position: relative;
-  background: var(--panel);
-  transition: background-color var(--motion-quick) var(--ease), box-shadow var(--motion-quick) var(--ease);
-}
-
-html[data-theme^="stark-"] .home-agent:hover {
-  background: var(--panel-soft);
-  box-shadow: inset 0 0 0 1px var(--stark-arc);
-}
-
-html[data-theme^="stark-"] .home-agent:nth-child(-n+3) {
-  padding: 18px 18px 18px 24px;
-}
-
-html[data-theme^="stark-"] .home-agent::before {
-  inset: 0 auto 0 0;
-  width: 5px;
-  background: linear-gradient(180deg, var(--agent, var(--stark-arc)), var(--stark-gold));
-  image-rendering: auto;
-}
-
-html[data-theme^="stark-"] .home-agent::after {
-  display: none;
-  animation: none !important;
-}
-
-html[data-theme^="stark-"] .home-agent-name .swatch {
-  display: inline-block;
-  width: 10px;
-  height: 10px;
-  background: var(--agent, var(--stark-arc));
-  clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
-}
-
-html[data-theme^="stark-"] .home-agent:nth-child(n+4) {
-  padding: 6px 16px 6px 20px;
-  clip-path: none;
-}
-
-html[data-theme^="stark-"] .home-agent:nth-child(4) {
-  clip-path: polygon(10px 0, 100% 0, 100% 100%, 0 100%, 0 10px);
-}
-
-html[data-theme^="stark-"] .home-agent:nth-child(n+5):last-child {
-  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%);
-}
-
-html[data-theme^="stark-"] .home-agent:nth-child(4):last-child {
-  clip-path: var(--notch);
-}
-
-html[data-theme^="stark-"] .home-agent:nth-child(n+4)::before {
-  display: block;
-  width: 4px;
-}
-
-html[data-theme^="stark-"] .home-agent-n {
-  font-family: var(--font-mono);
-  font-weight: 700;
-}
-
-html[data-theme^="stark-"] .home-bar {
-  mask: repeating-linear-gradient(90deg, #000 0 10px, transparent 10px 12px);
-}
-
-html[data-theme^="stark-"] .home-dot {
-  background: var(--stark-dot);
-}
-
-html[data-theme^="stark-"] .home-dot.n1 {
-  background: var(--stark-dot-n1);
-}
-
-html[data-theme^="stark-"] .home-dot.idle {
-  background: transparent;
-  box-shadow: inset 0 0 0 1.5px var(--stark-dot-idle);
-}
-
-html[data-theme^="stark-"] .home-tip {
-  background: var(--panel-deep);
-  color: var(--ink);
-  box-shadow: inset 0 0 0 1px var(--stark-arc);
-}
-
-html[data-theme^="stark-"] .home-tip span {
-  color: var(--muted);
-}
-
-/* ---------- 技能页、列表与标签 ---------- */
-
-html[data-theme^="stark-"] .skills-split > .agent-head {
-  padding: 12px 16px 20px 16px;
-  min-height: auto;
-}
-
-html[data-theme^="stark-"] .list-group-head {
-  background: var(--stark-group-bg);
-  color: var(--ink-2);
-  border-bottom: 1px solid var(--stark-row-line);
-}
-
-html[data-theme^="stark-"] .skill-row {
-  border-color: var(--stark-row-line);
-}
-
-html[data-theme^="stark-"] .skill-row:hover {
-  background: var(--panel-soft);
-}
-
-html[data-theme^="stark-"] .segmented > .selection-plate,
-html[data-theme^="stark-"] .segmented:not(:has(.selection-plate)) .seg[aria-pressed="true"] {
-  background: linear-gradient(135deg, var(--shell), var(--shell-2));
-  box-shadow: inset 0 0 0 1px var(--stark-gold);
-}
-
-html[data-theme^="stark-"] .tag-ok { background: var(--ok-bg); color: var(--ok-ink); }
-html[data-theme^="stark-"] .tag-warn { background: var(--warn-bg); color: var(--warn-ink); }
-html[data-theme^="stark-"] .tag-danger { background: var(--danger-bg); color: var(--danger-ink); }
-
-/* 设置页：非像素模式下折叠/弱化像素专属的节日装扮 */
-html[data-theme^="stark-"] .festival-only-pixel {
-  opacity: 0.58;
-}
-
-/* 兼容窄屏微调 */
-@media (max-width: 1279px) {
-  html[data-theme^="stark-"] .home-agent:nth-child(-n+3) {
-    padding: 14px 14px 14px 20px;
+/* 包括上层样式给加载状态保留的呼吸效果。 */
+@media (prefers-reduced-motion: reduce) {
+  html[data-theme^="stark-"] {
+    &, & *, & *::before, & *::after, & *::backdrop, & *::details-content {
+      transition: none !important;
+      animation: none !important;
+      scroll-behavior: auto !important;
+    }
+    & :is(.btn[aria-busy="true"], .store-card.is-skeleton, .task-track-busy) :is(.btn-icon, .task-fill),
+    & .btn[aria-busy="true"]:not(.btn-iconic)::before,
+    & .store-card.is-skeleton { animation: none !important; }
   }
 }
